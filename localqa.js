@@ -1,3 +1,4 @@
+(function(){
 const F = { Germany:'德国', Soviet:'苏联', USA:'美国', Britain:'英国', Japan:'日本', France:'法国',
   Italy:'意大利', Poland:'波兰', Finland:'芬兰', Anzac:'澳新军团', Neutral:'中立' };
 const CT = { Unit:'单位', Order:'指令', Countermeasure:'反制', Counter:'反制', Headquarters:'总部' };
@@ -137,3 +138,6 @@ function localAnswer(q) {
   }
   return '资料里没有找到与「' + q + '」相关的内容。可以试试：\n· 「什么是闪击」\n· 「德国有哪些坦克」\n· 直接输入卡牌名，如「T-34 1942」';
 }
+
+window.localAnswer = localAnswer;
+})();
