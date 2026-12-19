@@ -27,7 +27,12 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;
-  background-color:var(--wood);background-image:var(--tex-wood);background-blend-mode:overlay}
+  background-color:var(--wood);
+  background-image:
+    radial-gradient(ellipse 78% 62% at 50% 38%,rgba(255,236,196,.15) 0%,rgba(255,236,196,0) 46%,rgba(10,7,4,.30) 78%,rgba(6,4,2,.60) 100%),
+    var(--tex-wood);
+  background-attachment:fixed,scroll;
+  background-blend-mode:normal,overlay}
 body.modal-open{overflow:hidden}
 [hidden]{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
