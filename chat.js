@@ -4,10 +4,18 @@ const DEFAULT_KEY = 'pk-gtzekvwoarjaihsnaenbnhrfoysiwjwqkzhjhjyqasbvycxt';
 let KB = [], CARDS = [], busy = false;
 
 function fetchRetry(url, tries = 3) {
-  const go = n => fetch(url, { cache: 'no-cache' }).then(r => {
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    return r.json();
-  }).catch(e => n < tries ? new Promise(res => setTimeout(() => res(go(n + 1)), 600 * n)) : Promise.reject(e));
+  // 与 app.js loadJson 一致：超时强制中断（响应体卡住时 fetch 会永久挂起，必须 abort 重试）
+  const go = n => {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    return fetch(url, { cache: 'no-cache', signal: ctrl.signal }).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).catch(e => {
+      if (n < tries) return new Promise(res => setTimeout(() => res(go(n + 1)), 600 * n));
+      throw e;
+    }).finally(() => clearTimeout(timer));
+  };
   return go(1);
 }
 fetchRetry('knowledge.json?v=3').then(d => { KB = d; }).catch(() => {});

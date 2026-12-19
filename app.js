@@ -5,18 +5,25 @@ const kw=s=>String(s||'').split(/[;,，]/).map(x=>tr('Keywords',x.trim())).filte
 const PER=24;
 let cards=[],list=[],page=1,feed=[],feedCat='';
 
-/* 数据加载：带重试与失败提示，避免偶发请求失败导致图鉴静默变空白 */
-function loadJson(url,{tries=3,delay=600,validate}={}){
-  const attempt=n=>fetch(url,{cache:'no-cache'}).then(r=>{
-    if(!r.ok)throw new Error('HTTP '+r.status);
-    return r.json();
-  }).then(d=>{
-    if(validate&&!validate(d))throw new Error('数据格式异常');
-    return d;
-  }).catch(e=>{
-    if(n<tries)return new Promise(res=>setTimeout(()=>res(attempt(n+1)),delay*n));
-    throw e;
-  });
+/* 数据加载：带重试与失败提示，避免偶发请求失败导致图鉴静默变空白。
+   关键：fetch 若响应体传输中途卡住，Promise 会永久挂起（不成功也不失败），
+   重试永远不会触发 → 图鉴静默空白。必须用 AbortController 加超时强制中断重试。 */
+function loadJson(url,{tries=3,delay=600,timeout=10000,validate}={}){
+  const attempt=n=>{
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),timeout);
+    return fetch(url,{cache:'no-cache',signal:ctrl.signal}).then(r=>{
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(d=>{
+      if(validate&&!validate(d))throw new Error('数据格式异常');
+      return d;
+    }).catch(e=>{
+      if(e&&e.name==='AbortError')e=new Error('响应超时（'+timeout+'ms），已中断重试');
+      if(n<tries)return new Promise(res=>setTimeout(()=>res(attempt(n+1)),delay*n));
+      throw e;
+    }).finally(()=>clearTimeout(timer));
+  };
   return attempt(1);
 }
 function showLoadError(name,retry){
@@ -40,17 +47,23 @@ function loadFeed(){
 loadCards();
 loadFeed();
 
-/* 兜底看门狗：极端时序下若 setTimeout 后图鉴仍为空且未报错，再自动补拉（限 2 次，避免死循环） */
+/* 兜底看门狗：极端时序/CDN 抖动下若图鉴仍为空且未报错，自动补拉（共 5 次，覆盖约 1 分钟） */
 let cardGuard=0;
 function guardCards(){
   if(cards.length>0)return;
   if(document.querySelector('#grid .load-error'))return;
-  if(cardGuard>=2)return;
+  if(cardGuard>=5)return;
   cardGuard++;
   loadCards();
 }
 setTimeout(guardCards,3500);
 setTimeout(guardCards,9000);
+setTimeout(guardCards,20000);
+setTimeout(guardCards,40000);
+setTimeout(guardCards,60000);
+/* 网络恢复或切回标签页时若图鉴仍为空，立即补拉 */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)guardCards();});
+window.addEventListener('online',()=>{if(navigator.onLine)guardCards();});
 
 function initFilters(){
   const fill=(id,field)=>{
