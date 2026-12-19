@@ -142,6 +142,9 @@ body.modal-open{overflow:hidden}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 button,select,input{font-family:inherit;font-size:13px}
 button{cursor:pointer;border:1px solid var(--line-2);border-radius:2px;background:#333634;color:var(--ink);padding:8px 13px;letter-spacing:.5px;transition:background .12s,border-color .12s}
+/* 鼠标点击不出现选中灰框（浏览器默认 focus 轮廓）；键盘 Tab 导航仍显示黄铜描边 */
+button:focus{outline:none}
+button:focus-visible{outline:2px solid var(--brass);outline-offset:1px}
 button:hover:not(:disabled){background:#444844;border-color:var(--brass)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.primary{background:var(--brass-dim);color:#1c150e;border-color:var(--brass);font-weight:700}
