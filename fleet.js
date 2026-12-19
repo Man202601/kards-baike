@@ -204,13 +204,13 @@
     });
   }
 
-  // 鼠标视差：轻微旋转整个 3D 场景
+  // 鼠标视差：只做轻微左右摆动，表盘/阀门始终保持竖直朝向玩家（不俯仰）
   function parallax(){
     if(window.matchMedia('(max-width:700px)').matches) return;
     document.addEventListener('mousemove',function(e){
       var rig=document.getElementById('fRig'); if(!rig) return;
-      var dx=(e.clientX/window.innerWidth-0.5), dy=(e.clientY/window.innerHeight-0.5);
-      rig.style.transform='rotateX('+(5-dy*5)+'deg) rotateY('+(dx*5)+'deg)';
+      var dx=(e.clientX/window.innerWidth-0.5);
+      rig.style.transform='rotateY('+(dx*3)+'deg)';
     });
   }
 

@@ -39,7 +39,7 @@ body.modal-open{overflow:hidden}
 
 /* ===== 舰队 HQ：真 3D 引擎室（圆柱几何 + 透视 + 支管连接） ===== */
 .fleet-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:1100px;perspective-origin:50% 46%}
-.rig{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(5deg);transition:transform .3s ease-out}
+.rig{position:absolute;inset:0;transform-style:preserve-3d;transform:none;transition:transform .3s ease-out}
 .seg{position:absolute;left:50%;top:50%;display:block;backface-visibility:visible}
 /* 钢梁与铆钉 */
 .steel-beam{left:0;right:0;height:20px;background:linear-gradient(180deg,#6a6e6b,#4a4e4b 18%,#2a2d2b 55%,#171918);border-top:1px solid #838783;border-bottom:2px solid #0e100f;box-shadow:0 3px 0 #0c0e0d,0 6px 14px rgba(0,0,0,.7)}
@@ -70,11 +70,11 @@ body.modal-open{overflow:hidden}
 .gauge{position:relative;width:0;height:0;border:none;background:none;padding:0;cursor:pointer;transform-style:preserve-3d;transform:translateZ(34px)}
 .gauge:hover{transform:translateZ(40px)}
 .gauge .case{position:absolute;left:-52px;top:-52px;width:104px;height:104px;transform-style:preserve-3d}
-.gauge .dial{position:absolute;inset:6px;border-radius:50%;background:#ddd6c4;
+.gauge .dial{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;background:#ddd6c4;
   background-image:repeating-conic-gradient(from 220deg,#333 0 1deg,transparent 1deg 18deg);
   box-shadow:inset 0 0 12px rgba(0,0,0,.5);transform:translateZ(14px)}
 .gauge .dial::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#e7e0ce;box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
-.gauge .glass{position:absolute;inset:6px;border-radius:50%;transform:translateZ(17px);pointer-events:none;
+.gauge .glass{position:absolute;left:-46px;top:-46px;width:92px;height:92px;border-radius:50%;transform:translateZ(17px);pointer-events:none;
   background:linear-gradient(125deg,rgba(255,255,255,.38) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,.08) 70%,rgba(255,255,255,0) 100%)}
 .gauge .needle{position:absolute;left:-1.5px;top:-33px;width:3px;height:36px;border-radius:2px;background:#a8322a;
   transform-origin:50% 33px;transform:translateZ(19px) rotate(-52deg);transition:transform .5s cubic-bezier(.3,1.4,.5,1);box-shadow:0 2px 3px rgba(0,0,0,.45)}
