@@ -19,7 +19,15 @@ function fetchRetry(url, tries = 3) {
   return go(1);
 }
 fetchRetry('knowledge.json?v=3').then(d => { KB = d; }).catch(() => {});
-fetchRetry('cards.json?v=3').then(d => { CARDS = d; }).catch(() => {});
+/* 卡牌知识同源缓存：网络劣化时先用 localStorage 里的数据，保证 AI 问答不缺卡牌知识 */
+try{
+  const c=JSON.parse(localStorage.getItem('kards_cards_cache_v3')||'null');
+  if(Array.isArray(c)&&c.length>0)CARDS=c;
+}catch(e){}
+fetchRetry('cards.json?v=3').then(d => {
+  CARDS = d;
+  try{localStorage.setItem('kards_cards_cache_v3', JSON.stringify(d));}catch(e){}
+}).catch(() => {});
 
 window.getApiKey = function () { return localStorage.getItem('sf_key') || DEFAULT_KEY; };
 

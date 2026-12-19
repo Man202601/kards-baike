@@ -34,10 +34,27 @@ function showLoadError(name,retry){
   const btn=document.getElementById('retryLoad');
   if(btn)btn.onclick=retry;
 }
+/* 卡牌数据本地缓存：CDN 抖动/限速导致大文件传输极慢时（实测出现过 1.8MB 只能跑 35KB/s），
+   fetch 长时间收不完 → 图鉴"消失"。只要成功加载过一次，之后每次打开页面先瞬时分拨缓存渲染，
+   再后台刷新最新数据；刷新失败且有缓存时静默保留旧数据，卡牌永不消失。 */
+const CARD_CACHE_KEY='kards_cards_cache_v3';
 function loadCards(){
-  return loadJson('cards.json?v=3',{validate:d=>Array.isArray(d)&&d.length>0}).then(d=>{
-    cards=d;document.getElementById('grid').innerHTML='';initFilters();apply();
-  }).catch(()=>showLoadError('卡牌图鉴',loadCards));
+  /* ① 缓存兜底：立即渲染 */
+  if(cards.length===0){
+    try{
+      const cached=JSON.parse(localStorage.getItem(CARD_CACHE_KEY)||'null');
+      if(Array.isArray(cached)&&cached.length>0){cards=cached;initFilters();apply();}
+    }catch(e){}
+  }
+  /* ② 后台刷新：带超时中断与重试（1.8MB 大文件，CDN 限速时放宽到 30s×3 次） */
+  return loadJson('cards.json?v=3',{timeout:30000,tries:3,validate:d=>Array.isArray(d)&&d.length>0}).then(d=>{
+    cards=d;
+    try{localStorage.setItem(CARD_CACHE_KEY,JSON.stringify(d));}catch(e){}
+    document.getElementById('grid').innerHTML='';initFilters();apply();
+  }).catch(()=>{
+    /* 加载失败：无缓存才显示错误框；有缓存则保留现有图鉴不打扰用户 */
+    if(cards.length===0)showLoadError('卡牌图鉴',loadCards);
+  });
 }
 function loadFeed(){
   return loadJson('feed.json?v=3',{validate:d=>Array.isArray(d)}).then(d=>{
@@ -68,6 +85,8 @@ window.addEventListener('online',()=>{if(navigator.onLine)guardCards();});
 function initFilters(){
   const fill=(id,field)=>{
     const el=document.getElementById(id);
+    /* 幂等：清除上次填充的选项，保留 HTML 里的「全部…」占位项，避免重复调用产生重复选项 */
+    [...el.querySelectorAll('option:not([value=""])')].forEach(o=>o.remove());
     [...new Set(cards.map(c=>tr(field,c[field])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh')).forEach(v=>{
       const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);
     });
