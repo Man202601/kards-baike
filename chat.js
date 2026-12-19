@@ -55,8 +55,29 @@ async function ask() {
   addMsg(q, 'user');
   const wait = addMsg('正在检索资料并思考…', 'bot');
   const context = retrieve(q);
-  const local = window.localAnswer ? window.localAnswer(q) : '';
-  const system = '你是 Kards（二战卡牌游戏）中文百科助手。必须严格依据下面提供的资料回答，不要编造资料里没有的内容。资料里没有就说“资料中没有相关记载”。回答简洁、用中文。\n\n资料：\n' + (context || '（未检索到相关资料）') + '\n\n本地检索结果：\n' + local;
+  let local = window.localAnswer ? window.localAnswer(q) : '';
+  if (local.startsWith('资料里没有找到')) local = '';
+  const system = [
+    '你是 Kards（二战卡牌游戏）中文百科助手。用中文、简洁回答，并遵守以下规则：',
+    '',
+    '【一、资料库优先】',
+    '当下方【资料库】或【检索结果】有相关记载时，以资料为准回答，末尾标注「来源：Kards Wiki 资料库」。',
+    '若你自己的知识与资料库冲突，一律以资料库为准，并简要指出差异。',
+    '',
+    '【二、资料库没有时允许补充，但必须辨真伪】',
+    '资料库查不到时，可以用你已有的知识回答，但必须做到：',
+    '1. 开头明确写「⚠️ 资料库未收录，以下为 AI 知识推断，请核对」，不得假装是资料库内容；',
+    '2. 区分「较有把握的常识」与「不确定的推测」，不确定的地方直说不确定；',
+    '3. 严禁把具体数字、年份、日期、卡牌数值、费用、攻防、版本内容、官方公告原文当作确定事实输出；若必须提及，须同时注明「该数字无法核实」，不得臆造；',
+    '4. 结尾给出核实建议与方向：1939 Games 官方公告 / Kards Wiki / 玩家社区，并提醒网上信息真假混杂，需交叉验证；',
+    '5. 如果连你也没有可靠把握，直接说明「无法给出可靠回答」，不要硬凑。',
+    '',
+    '【资料库】',
+    context || '（本次未检索到相关资料）',
+    '',
+    '【检索结果】',
+    local || '（无）'
+  ].join('\n');
   try {
     const r = await fetch(API_URL, {
       method: 'POST',
@@ -72,6 +93,8 @@ async function ask() {
     let ans = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
     if (!ans) ans = '调用失败：' + JSON.stringify(d).slice(0, 300);
     wait.textContent = ans;
+    if (ans.includes('⚠️')) wait.classList.add('unverified');
+    else if (ans.includes('来源：Kards Wiki 资料库')) wait.classList.add('verified');
   } catch (e) {
     wait.textContent = 'AI 调用失败，已改用本地知识库检索：\n\n' + local;
   }

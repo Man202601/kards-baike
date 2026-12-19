@@ -44,6 +44,8 @@ input:focus,select:focus{border-color:#7a8f6d}
 #msgs{padding:16px;max-height:400px;overflow:auto;background:#faf9f5}
 .msg{margin:0 0 12px;padding:10px 13px;border-radius:10px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
 .msg.bot{background:#eef2eb;margin-right:42px}
+.msg.bot.verified{border-left:3px solid #3B6D11}
+.msg.bot.unverified{background:#FAEEDA;border-left:3px solid #BA7517}
 .msg.user{background:#2d332e;color:#fff;margin-left:42px}
 .chatinput{display:flex;gap:8px;padding:12px;border-top:1px solid #eee}
 .chatinput input{flex:1}
