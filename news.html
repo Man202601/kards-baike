@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>资讯动态 · KARDS 卡牌百科</title>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body data-page="news">
+
+<aside class="sidebar">
+  <a class="side-brand" href="index.html"><i class="sb-logo">K</i><b>KARDS 卡牌百科</b></a>
+  <nav class="side-nav">
+    <a href="index.html">主界面</a>
+    <a href="cards.html">全卡牌图鉴</a>
+    <a href="deckbuilder.html">卡组构筑器</a>
+    <a href="ai.html">AI 百科</a>
+    <a class="on" href="news.html">资讯动态</a>
+  </nav>
+  <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+</aside>
+
+<div class="page">
+  <main class="wrap">
+    <section id="secFeed" class="block">
+      <div class="block-head"><h2>资讯动态</h2><span>来自 Kards Wiki 的玩法、教程与版本资料</span></div>
+      <div id="feedFilters" class="chips"></div>
+      <div id="feed" class="feed"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="mask" id="mask"></div>
+  <div class="dialog"><button class="close" id="close">&times;</button><div id="detail"></div></div>
+</div>
+
+<script src="rich.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script src="feed.js?v=1"></script>
+<script src="auth.js?v=7"></script>
+</body>
+</html>

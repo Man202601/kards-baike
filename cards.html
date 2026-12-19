@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全卡牌图鉴 · KARDS 卡牌百科</title>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body data-page="cards">
+
+<aside class="sidebar">
+  <a class="side-brand" href="index.html"><i class="sb-logo">K</i><b>KARDS 卡牌百科</b></a>
+  <nav class="side-nav">
+    <a href="index.html">主界面</a>
+    <a class="on" href="cards.html">全卡牌图鉴</a>
+    <a href="deckbuilder.html">卡组构筑器</a>
+    <a href="ai.html">AI 百科</a>
+    <a href="news.html">资讯动态</a>
+  </nav>
+  <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+</aside>
+
+<div class="page">
+  <main class="wrap">
+    <section id="secCards" class="block">
+      <div class="block-head"><h2>全卡牌图鉴</h2><span id="cardsTotal"></span></div>
+      <div class="panel paper-panel">
+        <input id="q" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词" autocomplete="off">
+        <div class="filters">
+          <select id="faction"><option value="">全部阵营</option></select>
+          <select id="type"><option value="">全部类型</option></select>
+          <select id="set"><option value="">全部套装</option></select>
+          <select id="sort"><option value="name">按名称排序</option><option value="cost">按费用排序</option><option value="faction">按阵营排序</option></select>
+          <button id="clear">重置</button>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div class="pager">
+        <button id="prevPage">上一页</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage">下一页</button>
+        <select id="pageJump"></select>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="mask" id="mask"></div>
+  <div class="dialog"><button class="close" id="close">&times;</button><div id="detail"></div></div>
+</div>
+
+<script src="rich.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script src="cards.js?v=1"></script>
+<script src="auth.js?v=7"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 百科 · KARDS 卡牌百科</title>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body data-page="ai">
+
+<aside class="sidebar">
+  <a class="side-brand" href="index.html"><i class="sb-logo">K</i><b>KARDS 卡牌百科</b></a>
+  <nav class="side-nav">
+    <a href="index.html">主界面</a>
+    <a href="cards.html">全卡牌图鉴</a>
+    <a href="deckbuilder.html">卡组构筑器</a>
+    <a class="on" href="ai.html">AI 百科</a>
+    <a href="news.html">资讯动态</a>
+  </nav>
+  <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+</aside>
+
+<div class="page">
+  <main class="wrap">
+    <section id="secAI" class="block">
+      <div class="block-head"><h2>AI 百科</h2><span>每次提问实时检索 Kards Wiki 最新资料 · 用自然语言提问</span></div>
+      <div class="chatbox paper-panel">
+        <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等，例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。每次提问我都会先联网检索 Kards Wiki 的最新资料再作答。引用到资料的回答会标绿边；联网与资料库都找不到时 AI 会补充推断并标黄边提醒你核对，请注意辨别。</div></div>
+        <div class="chatinput"><input id="aiq" placeholder="输入问题，例如：什么是闪击？德国有哪些坦克？" autocomplete="off"><button id="aisend" class="primary">发送</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="rich.js?v=1"></script>
+<script src="localqa.js?v=3"></script>
+<script src="websearch.js?v=1"></script>
+<script src="chat.js?v=12"></script>
+<script src="auth.js?v=7"></script>
+</body>
+</html>

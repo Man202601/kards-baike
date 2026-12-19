@@ -1,3 +1,4 @@
+/* auth.js — 登录与多页导航守卫（index.html = 登录/主界面/管理后台；子页面未登录则跳回主页） */
 let ACC = { adminPassword: '', users: [] };
 let accReady = false;
 
@@ -15,12 +16,13 @@ function saveUsers() { localStorage.setItem('kards_accounts', JSON.stringify(ACC
 function session() { try { return JSON.parse(sessionStorage.getItem('kards_session') || 'null'); } catch (e) { return null; } }
 function setSession(v) { sessionStorage.setItem('kards_session', JSON.stringify(v)); }
 function show(id) {
-  ['loginView', 'mainView', 'adminView'].forEach(x => document.getElementById(x).hidden = (x !== id));
+  ['loginView', 'mainView', 'adminView'].forEach(x => { const el = document.getElementById(x); if (el) el.hidden = (x !== id); });
 }
 
 function enterMain(s) {
   show('mainView');
-  document.getElementById('whoami').textContent = s.type === 'admin' ? '管理员' : s.username;
+  const w = document.getElementById('whoami');
+  if (w) w.textContent = s.type === 'admin' ? '管理员' : s.username;
 }
 function renderUsers() {
   document.getElementById('userList').innerHTML = ACC.users.map((u, i) =>
@@ -70,7 +72,23 @@ function enterAdmin() {
   document.getElementById('apiKeyInput').value = localStorage.getItem('sf_key') || '';
 }
 
+/* ---------- 子页面（cards/deckbuilder/ai/news）：守卫 + 侧边栏用户区 ---------- */
+const PAGE = document.body.dataset.page || 'index';
+function logout() { sessionStorage.removeItem('kards_session'); location.href = 'index.html'; }
+
 document.addEventListener('DOMContentLoaded', () => {
+  if (PAGE !== 'index') {
+    loadAcc().then(() => {
+      const s = session();
+      if (!s) { location.replace('index.html'); return; }
+      const w = document.getElementById('whoami');
+      if (w) w.textContent = s.type === 'admin' ? '管理员' : s.username;
+      const lb = document.getElementById('logoutBtn');
+      if (lb) lb.onclick = logout;
+    });
+    return;
+  }
+  /* ---------- index.html：登录 / 主界面 / 管理后台 ---------- */
   loadAcc().then(() => {
     const s = session();
     if (s && s.type === 'admin') enterAdmin();
@@ -101,9 +119,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   document.getElementById('adminPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('adminGo').click(); });
 
-  document.getElementById('logoutBtn').onclick = () => { sessionStorage.removeItem('kards_session'); show('loginView'); };
+  document.getElementById('logoutBtn').onclick = logout;
   document.getElementById('adminBack').onclick = () => enterMain({ type: 'admin', username: 'admin' });
-  document.getElementById('adminExit').onclick = () => { sessionStorage.removeItem('kards_session'); show('loginView'); };
+  document.getElementById('adminExit').onclick = logout;
 
   document.getElementById('addUser').onclick = () => {
     const u = document.getElementById('newUser').value.trim();

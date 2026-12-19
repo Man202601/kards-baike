@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡组构筑器 · KARDS 卡牌百科</title>
+<link rel="stylesheet" href="style.css?v=20">
+</head>
+<body data-page="deck">
+
+<aside class="sidebar">
+  <a class="side-brand" href="index.html"><i class="sb-logo">K</i><b>KARDS 卡牌百科</b></a>
+  <nav class="side-nav">
+    <a href="index.html">主界面</a>
+    <a href="cards.html">全卡牌图鉴</a>
+    <a class="on" href="deckbuilder.html">卡组构筑器</a>
+    <a href="ai.html">AI 百科</a>
+    <a href="news.html">资讯动态</a>
+  </nav>
+  <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+</aside>
+
+<div class="page">
+  <main class="wrap deck-wrap">
+    <section class="block">
+      <div class="block-head"><h2>卡组构筑器</h2><span>官方规则：恰好 40 张 · 单卡上限 4 张 · 总部限 1 张 · 主阵营 + 盟军 + 中立</span></div>
+      <div class="deck-layout">
+
+        <div class="deck-left paper-panel">
+          <div class="panel pool-panel">
+            <input id="dq" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词" autocomplete="off">
+            <div class="filters">
+              <select id="dfaction"><option value="allowed">可用阵营</option><option value="main">仅主阵营</option><option value="ally">仅盟军</option><option value="Neutral">仅中立</option></select>
+              <select id="dtype"><option value="">全部（不含总部）</option><option>单位</option><option>指令</option><option>反制</option><option>总部</option></select>
+              <select id="dcost"><option value="">全部费用</option><option value="1">1 费</option><option value="2">2 费</option><option value="3">3 费</option><option value="4">4 费</option><option value="5">5 费</option><option value="6">6 费</option><option value="7">7 费</option><option value="8">8+ 费</option></select>
+              <select id="dsort"><option value="cost">按费用排序</option><option value="name">按名称排序</option></select>
+            </div>
+            <div id="poolCount" class="pool-count"></div>
+          </div>
+          <div id="deckPool" class="pool-list"><div class="pool-loading">卡牌数据加载中…</div></div>
+          <div class="pool-pager">
+            <button id="dprev">上一页</button><span id="dpage"></span><button id="dnext">下一页</button>
+          </div>
+        </div>
+
+        <div class="deck-right">
+          <div class="deck-meta paper-panel">
+            <input id="dname" class="deck-name" placeholder="卡组名称" value="我的新卡组">
+            <div class="meta-row">
+              <label>主阵营 <select id="dmain"></select></label>
+              <label>盟军阵营 <select id="dally"></select></label>
+            </div>
+            <div class="deck-count">已配 <b id="dcount">0</b> / 40 张 <span id="dcountMsg"></span></div>
+            <div class="deck-actions">
+              <button id="dsave" class="primary">保存卡组</button>
+              <button id="dsaveas">另存为新卡组</button>
+              <button id="dexport">导出代码</button>
+              <button id="dimport">导入代码</button>
+              <button id="dnew">新建卡组</button>
+              <button id="dclear">清空当前</button>
+            </div>
+            <textarea id="dcodeta" class="code-ta" placeholder="导入：把卡组代码粘贴到这里，再点「导入代码」确认；导出的代码也会显示在这里，全选复制即可分享。" hidden></textarea>
+            <div id="dmsg" class="hint"></div>
+          </div>
+
+          <div class="deck-cards paper-panel">
+            <h4>卡组内容<span id="dsum"></span></h4>
+            <div id="dcards" class="cards-in-deck"><div class="pool-loading">还没有卡牌，点击左侧列表加卡。</div></div>
+          </div>
+
+          <div class="deck-stats paper-panel">
+            <h4>费用曲线</h4>
+            <div id="dcurve" class="curve"></div>
+            <h4>类型分布</h4>
+            <div id="dtypes" class="types"></div>
+          </div>
+
+          <div class="deck-saved paper-panel">
+            <h4>我的卡组</h4>
+            <div id="dlist" class="saved-list"><div class="pool-loading">还没有保存的卡组。</div></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal" hidden>
+  <div class="mask" id="mask"></div>
+  <div class="dialog"><button class="close" id="close">&times;</button><div id="detail"></div></div>
+</div>
+
+<script src="rich.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script src="deck.js?v=1"></script>
+<script src="auth.js?v=7"></script>
+</body>
+</html>

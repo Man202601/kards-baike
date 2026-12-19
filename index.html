@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KARDS 卡牌百科</title>
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
-<body>
+<body data-page="index" data-fleet="on">
 
 <div id="loginView" class="login-page">
   <button id="adminEntry" class="admin-entry">管理员入口</button>
   <div class="login-card">
     <div class="login-brand">KARDS 卡牌百科</div>
-    <div class="login-sub">二战卡牌游戏资料库 · AI 问答 · 全卡牌图鉴</div>
+    <div class="login-sub">二战卡牌游戏资料库 · AI 问答 · 卡组构筑</div>
     <input id="loginUser" type="text" placeholder="用户名" autocomplete="off">
     <input id="loginPass" type="password" placeholder="密码">
     <button id="loginBtn" class="primary">登 录</button>
@@ -30,54 +30,56 @@
 </div>
 
 <div id="mainView" hidden>
-  <header class="topbar">
-    <div class="wrap bar-inner">
-      <div class="brand">KARDS 卡牌百科</div>
-      <nav>
-        <a href="#secAI">AI 百科</a>
-        <a href="#secCards">全卡牌图鉴</a>
-        <a href="#secFeed">资讯动态</a>
-      </nav>
-      <div class="bar-right"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
-    </div>
-  </header>
-  <main class="wrap">
-
-    <section id="secAI" class="block">
-      <div class="block-head"><h2>AI 百科</h2><span>每次提问实时检索 Kards Wiki 最新资料 · 用自然语言提问</span></div>
-      <div class="chatbox paper-panel">
-        <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等，例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。每次提问我都会先联网检索 Kards Wiki 的最新资料再作答。引用到资料的回答会标绿边；联网与资料库都找不到时 AI 会补充推断并标黄边提醒你核对，请注意辨别。</div></div>
-        <div class="chatinput"><input id="aiq" placeholder="用自然语言提问…"><button id="aisend" class="primary">发送</button></div>
+  <aside class="sidebar">
+    <a class="side-brand" href="index.html"><i class="sb-logo">K</i><b>KARDS 卡牌百科</b></a>
+    <nav class="side-nav">
+      <a class="on" href="index.html">主界面</a>
+      <a href="cards.html">全卡牌图鉴</a>
+      <a href="deckbuilder.html">卡组构筑器</a>
+      <a href="ai.html">AI 百科</a>
+      <a href="news.html">资讯动态</a>
+    </nav>
+    <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+  </aside>
+  <div class="page">
+    <section class="home-hero">
+      <div class="hero-badge">二战卡牌游戏 · 资料与构筑一站式站点</div>
+      <h1>KARDS 卡牌百科</h1>
+      <p>全卡牌图鉴 · 卡组构筑器 · AI 百科 · 资讯动态 —— 查情报、配卡组、问参谋，都在这里。</p>
+      <div class="hero-stats">
+        <div class="stat"><b id="statCards">—</b><span>张卡牌收录</span></div>
+        <div class="stat"><b>10</b><span>个阵营</span></div>
+        <div class="stat"><b>4</b><span>大功能模块</span></div>
+        <div class="stat"><b>AI</b><span>实时检索百科</span></div>
       </div>
     </section>
-
-    <section id="secCards" class="block">
-      <div class="block-head"><h2>全卡牌图鉴</h2><span id="cardsTotal"></span></div>
-      <div class="panel paper-panel">
-        <input id="q" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词" autocomplete="off">
-        <div class="filters">
-          <select id="faction"><option value="">全部阵营</option></select>
-          <select id="type"><option value="">全部类型</option></select>
-          <select id="set"><option value="">全部套装</option></select>
-          <select id="sort"><option value="name">按名称排序</option><option value="cost">按费用排序</option><option value="faction">按阵营排序</option></select>
-          <button id="clear">重置</button>
-        </div>
-      </div>
-      <div id="grid" class="grid"></div>
-      <div class="pager">
-        <button id="prevPage">上一页</button>
-        <span id="pageInfo"></span>
-        <button id="nextPage">下一页</button>
-        <select id="pageJump"></select>
-      </div>
+    <section class="home-grid">
+      <a class="mod-card" href="deckbuilder.html">
+        <div class="mod-tag">01 · 构筑</div>
+        <h3>卡组构筑器</h3>
+        <p>40 张官方规则配卡：点击加卡、费用曲线与类型分布实时分析、多卡组保存管理、一键导入导出卡组代码。</p>
+        <span class="mod-go">进入构筑器 →</span>
+      </a>
+      <a class="mod-card" href="cards.html">
+        <div class="mod-tag">02 · 图鉴</div>
+        <h3>全卡牌图鉴</h3>
+        <p>收录全部 1678 张卡牌：按阵营、类型、套装多维度筛选，关键词搜索，高清原画与完整属性详情。</p>
+        <span class="mod-go">进入图鉴 →</span>
+      </a>
+      <a class="mod-card" href="ai.html">
+        <div class="mod-tag">03 · 参谋</div>
+        <h3>AI 百科</h3>
+        <p>用自然语言提问，AI 先实时联网检索 Kards Wiki 最新资料再作答，卡牌机制、词条、玩法随口可问。</p>
+        <span class="mod-go">前往 AI 百科 →</span>
+      </a>
+      <a class="mod-card" href="news.html">
+        <div class="mod-tag">04 · 情报</div>
+        <h3>资讯动态</h3>
+        <p>来自 Kards Wiki 的玩法、教程与版本资料，按分类浏览，点开即读全文。</p>
+        <span class="mod-go">浏览资讯 →</span>
+      </a>
     </section>
-
-    <section id="secFeed" class="block">
-      <div class="block-head"><h2>资讯动态</h2><span>来自 Kards Wiki 的玩法、教程与版本资料</span></div>
-      <div id="feedFilters" class="chips"></div>
-      <div id="feed" class="feed"></div>
-    </section>
-  </main>
+  </div>
 </div>
 
 <div id="adminView" hidden>
@@ -133,12 +135,17 @@
   <div class="dialog"><button class="close" id="close">&times;</button><div id="detail"></div></div>
 </div>
 
+<script>
+/* 主界面统计数字：优先用本地缓存的卡牌数据，无缓存显示静态总数 */
+try{
+  var c=JSON.parse(localStorage.getItem('kards_cards_cache_v3')||'[]');
+  document.getElementById('statCards').textContent=c.length>0?c.length:1678;
+}catch(e){document.getElementById('statCards').textContent=1678;}
+</script>
 <script src="rich.js?v=1"></script>
 <script src="localqa.js?v=3"></script>
 <script src="websearch.js?v=1"></script>
-<script src="chat.js?v=11"></script>
-<script src="fleet.js?v=7"></script>
-<script src="app.js?v=12"></script>
-<script src="auth.js?v=6"></script>
+<script src="fleet.js?v=8"></script>
+<script src="auth.js?v=7"></script>
 </body>
 </html>

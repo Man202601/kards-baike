@@ -247,7 +247,7 @@
     });
   }
 
-  window.FleetScene={init:function(){ build(); parallax(); },sfx:SFX};
+  window.FleetScene={init:function(){ if(!document.body.hasAttribute('data-fleet'))return; build(); parallax(); },sfx:SFX};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',window.FleetScene.init);
   else window.FleetScene.init();
 })();
