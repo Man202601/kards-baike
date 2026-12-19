@@ -40,6 +40,18 @@ function loadFeed(){
 loadCards();
 loadFeed();
 
+/* 兜底看门狗：极端时序下若 setTimeout 后图鉴仍为空且未报错，再自动补拉（限 2 次，避免死循环） */
+let cardGuard=0;
+function guardCards(){
+  if(cards.length>0)return;
+  if(document.querySelector('#grid .load-error'))return;
+  if(cardGuard>=2)return;
+  cardGuard++;
+  loadCards();
+}
+setTimeout(guardCards,3500);
+setTimeout(guardCards,9000);
+
 function initFilters(){
   const fill=(id,field)=>{
     const el=document.getElementById(id);
