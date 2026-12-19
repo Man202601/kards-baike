@@ -5,8 +5,40 @@ const kw=s=>String(s||'').split(/[;,，]/).map(x=>tr('Keywords',x.trim())).filte
 const PER=24;
 let cards=[],list=[],page=1,feed=[],feedCat='';
 
-fetch('cards.json?v=2').then(r=>r.json()).then(d=>{cards=d;initFilters();apply();});
-fetch('feed.json?v=2').then(r=>r.json()).then(d=>{feed=d;initFeed();});
+/* 数据加载：带重试与失败提示，避免偶发请求失败导致图鉴静默变空白 */
+function loadJson(url,{tries=3,delay=600,validate}={}){
+  const attempt=n=>fetch(url,{cache:'no-cache'}).then(r=>{
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return r.json();
+  }).then(d=>{
+    if(validate&&!validate(d))throw new Error('数据格式异常');
+    return d;
+  }).catch(e=>{
+    if(n<tries)return new Promise(res=>setTimeout(()=>res(attempt(n+1)),delay*n));
+    throw e;
+  });
+  return attempt(1);
+}
+function showLoadError(name,retry){
+  const box=document.getElementById('grid');
+  if(!box)return;
+  box.innerHTML='<div class="load-error"><b>'+name+'加载失败</b><span>网络或缓存暂时异常，已自动重试仍未成功。</span>'+
+    '<button type="button" id="retryLoad">重新加载</button></div>';
+  const btn=document.getElementById('retryLoad');
+  if(btn)btn.onclick=retry;
+}
+function loadCards(){
+  return loadJson('cards.json?v=3',{validate:d=>Array.isArray(d)&&d.length>0}).then(d=>{
+    cards=d;document.getElementById('grid').innerHTML='';initFilters();apply();
+  }).catch(()=>showLoadError('卡牌图鉴',loadCards));
+}
+function loadFeed(){
+  return loadJson('feed.json?v=3',{validate:d=>Array.isArray(d)}).then(d=>{
+    feed=d;initFeed();
+  }).catch(()=>{const f=document.getElementById('feed');if(f)f.innerHTML='<div class="load-error">资讯加载失败，请刷新页面重试。</div>';});
+}
+loadCards();
+loadFeed();
 
 function initFilters(){
   const fill=(id,field)=>{
