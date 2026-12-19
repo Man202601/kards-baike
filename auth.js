@@ -1,0 +1,129 @@
+let ACC = { adminPassword: '', users: [] };
+
+function loadAcc() {
+  return fetch('accounts.json').then(r => r.json()).then(base => {
+    const override = localStorage.getItem('kards_accounts');
+    const users = override ? JSON.parse(override) : base.users;
+    const adminPassword = localStorage.getItem('kards_admin_pass') || base.adminPassword;
+    ACC = { users, adminPassword };
+    return ACC;
+  }).catch(() => { ACC = { adminPassword: '', users: [] }; });
+}
+function saveUsers() { localStorage.setItem('kards_accounts', JSON.stringify(ACC.users)); }
+function session() { try { return JSON.parse(sessionStorage.getItem('kards_session') || 'null'); } catch (e) { return null; } }
+function setSession(v) { sessionStorage.setItem('kards_session', JSON.stringify(v)); }
+function show(id) {
+  ['loginView', 'mainView', 'adminView'].forEach(x => document.getElementById(x).hidden = (x !== id));
+}
+
+function enterMain(s) {
+  show('mainView');
+  document.getElementById('whoami').textContent = s.type === 'admin' ? '管理员' : s.username;
+}
+function renderUsers() {
+  document.getElementById('userList').innerHTML = ACC.users.map((u, i) =>
+    `<tr><td>${esc(u.username)}</td><td>${esc(u.password)}</td><td><button data-i="${i}">删除</button></td></tr>`).join('');
+  document.querySelectorAll('#userList button').forEach(b => b.onclick = () => {
+    ACC.users.splice(+b.dataset.i, 1);
+    saveUsers(); renderUsers();
+    document.getElementById('adminMsg').textContent = '账号已删除';
+  });
+}
+function renderDebug() {
+  const k = window.getApiKey ? window.getApiKey() : '';
+  const custom = localStorage.getItem('sf_key');
+  document.getElementById('debugInfo').textContent =
+    '当前登录：' + (session() ? JSON.stringify(session()) : '无') + '\n' +
+    '账号数量：' + ACC.users.length + '\n' +
+    '账号数据来源：' + (localStorage.getItem('kards_accounts') ? '本地覆盖库（明文）' : 'accounts.json（明文）') + '\n' +
+    'API Key：' + (custom ? '自定义 ' + custom.slice(0, 8) + '…' : '内置 ' + k.slice(0, 8) + '…') + '\n' +
+    'API 端点：' + (typeof API_URL !== 'undefined' ? API_URL : '未加载') + '\n' +
+    '模型：' + (typeof MODEL !== 'undefined' ? MODEL : '未加载') + '\n' +
+    '知识库：' + (typeof KB !== 'undefined' ? KB.length + ' 条' : '加载中') + '\n' +
+    '卡牌：' + (typeof CARDS !== 'undefined' ? CARDS.length + ' 张' : '加载中') + '\n' +
+    '部署方式：GitHub Pages 纯静态';
+}
+function enterAdmin() {
+  show('adminView');
+  renderUsers(); renderDebug();
+  document.getElementById('apiKeyInput').value = localStorage.getItem('sf_key') || '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadAcc().then(() => {
+    const s = session();
+    if (s && s.type === 'admin') enterAdmin();
+    else if (s) enterMain(s);
+    else show('loginView');
+  });
+
+  document.getElementById('loginBtn').onclick = () => {
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    const hit = ACC.users.find(x => x.username === u && x.password === p);
+    if (!hit) { document.getElementById('loginMsg').textContent = '用户名或密码不正确'; return; }
+    document.getElementById('loginMsg').textContent = '';
+    const s = { type: 'user', username: u };
+    setSession(s); enterMain(s);
+  };
+  document.getElementById('loginPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('loginBtn').click(); });
+
+  document.getElementById('adminEntry').onclick = () => { document.getElementById('adminGate').hidden = false; document.getElementById('adminPass').focus(); };
+  document.getElementById('adminCancel').onclick = () => { document.getElementById('adminGate').hidden = true; document.getElementById('adminGateMsg').textContent = ''; };
+  document.getElementById('adminGo').onclick = () => {
+    if (document.getElementById('adminPass').value === ACC.adminPassword) {
+      const s = { type: 'admin', username: 'admin' };
+      setSession(s); document.getElementById('adminGate').hidden = true; enterAdmin();
+    } else document.getElementById('adminGateMsg').textContent = '管理员密码不正确';
+  };
+  document.getElementById('adminPass').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('adminGo').click(); });
+
+  document.getElementById('logoutBtn').onclick = () => { sessionStorage.removeItem('kards_session'); show('loginView'); };
+  document.getElementById('adminBack').onclick = () => enterMain({ type: 'admin', username: 'admin' });
+  document.getElementById('adminExit').onclick = () => { sessionStorage.removeItem('kards_session'); show('loginView'); };
+
+  document.getElementById('addUser').onclick = () => {
+    const u = document.getElementById('newUser').value.trim();
+    const p = document.getElementById('newPass').value;
+    if (!u || !p) { document.getElementById('adminMsg').textContent = '用户名和密码都要填'; return; }
+    if (ACC.users.some(x => x.username === u)) { document.getElementById('adminMsg').textContent = '该用户名已存在'; return; }
+    ACC.users.push({ username: u, password: p, role: 'user', created: new Date().toISOString().slice(0, 10) });
+    saveUsers(); renderUsers(); renderDebug();
+    document.getElementById('newUser').value = ''; document.getElementById('newPass').value = '';
+    document.getElementById('adminMsg').textContent = '账号已创建：' + u;
+  };
+  document.getElementById('saveApiKey').onclick = () => {
+    const v = document.getElementById('apiKeyInput').value.trim();
+    if (v) localStorage.setItem('sf_key', v); else localStorage.removeItem('sf_key');
+    document.getElementById('apiMsg').textContent = v ? '自定义 Key 已保存' : '已恢复内置 Key';
+    renderDebug();
+  };
+  document.getElementById('resetApi').onclick = () => {
+    localStorage.removeItem('sf_key'); document.getElementById('apiKeyInput').value = '';
+    document.getElementById('apiMsg').textContent = '已恢复内置 Key'; renderDebug();
+  };
+  document.getElementById('testApi').onclick = async () => {
+    const m = document.getElementById('apiMsg');
+    m.textContent = '测试中…';
+    try {
+      const r = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + window.getApiKey() },
+        body: JSON.stringify({ model: MODEL, messages: [{ role: 'user', content: '回复OK' }], max_tokens: 10 })
+      });
+      const d = await r.json();
+      m.textContent = r.ok ? '连接成功：' + (d.choices ? d.choices[0].message.content : 'OK') : '失败 ' + r.status + ' ' + JSON.stringify(d).slice(0, 120);
+    } catch (e) { m.textContent = '网络错误：' + e.message; }
+  };
+  document.getElementById('saveAdminPass').onclick = () => {
+    const v = document.getElementById('newAdminPass').value.trim();
+    if (!v) return;
+    localStorage.setItem('kards_admin_pass', v); ACC.adminPassword = v;
+    document.getElementById('newAdminPass').value = '';
+    document.getElementById('apiMsg').textContent = '管理员密码已修改';
+  };
+  document.getElementById('clearLocal').onclick = () => {
+    localStorage.removeItem('kards_accounts'); localStorage.removeItem('kards_admin_pass');
+    loadAcc().then(() => { renderUsers(); renderDebug(); document.getElementById('apiMsg').textContent = '已恢复初始账号库'; });
+  };
+});

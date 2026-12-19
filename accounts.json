@@ -1,0 +1,11 @@
+{
+ "adminPassword": "kards-admin-2026",
+ "users": [
+  {
+   "username": "kards",
+   "password": "123456",
+   "role": "user",
+   "created": "2026-12-19"
+  }
+ ]
+}

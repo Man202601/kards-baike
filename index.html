@@ -4,45 +4,123 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KARDS 卡牌百科</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
-<header>
-<div class="wrap">
-<h1>KARDS 卡牌百科</h1>
-<p class="sub">1678 张卡牌 · 图片与完整信息 · 离线数据</p>
+
+<div id="loginView" class="login-page">
+  <button id="adminEntry" class="admin-entry">管理员入口</button>
+  <div class="login-card">
+    <div class="login-brand">KARDS 卡牌百科</div>
+    <div class="login-sub">二战卡牌游戏资料库 · AI 问答 · 全卡牌图鉴</div>
+    <input id="loginUser" type="text" placeholder="用户名" autocomplete="off">
+    <input id="loginPass" type="password" placeholder="密码">
+    <button id="loginBtn" class="primary">登 录</button>
+    <div id="loginMsg" class="hint"></div>
+    <div class="login-foot">账号由管理员创建 · 首次使用请联系管理员</div>
+  </div>
+  <div id="adminGate" class="gate" hidden>
+    <div class="gate-card">
+      <h3>管理员验证</h3>
+      <input id="adminPass" type="password" placeholder="输入管理员密码">
+      <div class="row-btns"><button id="adminCancel">取消</button><button id="adminGo" class="primary">进入</button></div>
+      <div id="adminGateMsg" class="hint"></div>
+    </div>
+  </div>
 </div>
-</header>
-<main class="wrap">
-<section class="panel">
-<input id="q" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词，例如：闪击、坦克、斯大林格勒" autocomplete="off">
-<div class="filters">
-<select id="faction"><option value="">全部阵营</option></select>
-<select id="type"><option value="">全部类型</option></select>
-<select id="set"><option value="">全部套装</option></select>
-<select id="sort"><option value="name">按名称排序</option><option value="cost">按费用排序</option><option value="faction">按阵营排序</option></select>
-<button id="clear">重置</button>
+
+<div id="mainView" hidden>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <div class="brand">KARDS 卡牌百科</div>
+      <nav>
+        <a href="#secAI">AI 百科</a>
+        <a href="#secCards">全卡牌图鉴</a>
+        <a href="#secFeed">资讯动态</a>
+      </nav>
+      <div class="bar-right"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+    </div>
+  </header>
+  <main class="wrap">
+
+    <section id="secAI" class="block">
+      <div class="block-head"><h2>AI 百科</h2><span>基于 Kards Wiki 全站资料，用自然语言提问</span></div>
+      <div class="chatbox">
+        <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等。例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。</div></div>
+        <div class="chatinput"><input id="aiq" placeholder="用自然语言提问…"><button id="aisend" class="primary">发送</button></div>
+      </div>
+    </section>
+
+    <section id="secCards" class="block">
+      <div class="block-head"><h2>全卡牌图鉴</h2><span id="cardsTotal"></span></div>
+      <div class="panel">
+        <input id="q" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词" autocomplete="off">
+        <div class="filters">
+          <select id="faction"><option value="">全部阵营</option></select>
+          <select id="type"><option value="">全部类型</option></select>
+          <select id="set"><option value="">全部套装</option></select>
+          <select id="sort"><option value="name">按名称排序</option><option value="cost">按费用排序</option><option value="faction">按阵营排序</option></select>
+          <button id="clear">重置</button>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div class="pager">
+        <button id="prevPage">上一页</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage">下一页</button>
+        <select id="pageJump"></select>
+      </div>
+    </section>
+
+    <section id="secFeed" class="block">
+      <div class="block-head"><h2>资讯动态</h2><span>来自 Kards Wiki 的玩法、教程与版本资料</span></div>
+      <div id="feedFilters" class="chips"></div>
+      <div id="feed" class="feed"></div>
+    </section>
+  </main>
 </div>
-<div class="bar"><span id="count"></span><span id="tip">点击卡牌查看大图与完整信息</span></div>
-</section>
-<div id="grid" class="grid"></div>
-<div id="more" class="more"><button id="moreBtn">加载更多</button></div>
-</main>
-<div id="chat"><div class="chatbox">
-<div class="chathead"><span>KARDS 卡牌百科 · AI 问答</span><span id="aiState">基于全站 1736 条资料</span></div>
-<div class="keyset"><label>API Key（可选，填一次即可）</label><input id="apikey" type="password" placeholder="sk-... 从 cloud.siliconflow.cn 获取"><button id="savekey">保存</button><span id="keymsg"></span></div>
-<div id="msgs"><div class="msg bot">你好！我是 Kards 百科助手。可以问我卡牌数据、机制词条、扩展包、玩法等，例如“闪击坦克有哪些”“什么是部署”。</div></div>
-<div class="chatinput"><input id="aiq" placeholder="用自然语言提问…"><button id="aisend">发送</button></div>
-</div></div>
+
+<div id="adminView" hidden>
+  <header class="topbar">
+    <div class="wrap bar-inner">
+      <div class="brand">管理员模式</div>
+      <div class="bar-right"><button id="adminBack" class="ghost">返回网站</button><button id="adminExit" class="ghost">退出登录</button></div>
+    </div>
+  </header>
+  <main class="wrap admin-wrap">
+    <div class="admin-grid">
+      <section class="admin-card">
+        <h3>账号管理</h3>
+        <p class="note">账号只能在这里创建。密码库为明文，保存在浏览器本地。</p>
+        <div class="form-row"><input id="newUser" placeholder="新用户名"><input id="newPass" placeholder="密码"><button id="addUser" class="primary">创建账号</button></div>
+        <div id="adminMsg" class="hint"></div>
+        <table class="tbl"><thead><tr><th>用户名</th><th>密码</th><th>操作</th></tr></thead><tbody id="userList"></tbody></table>
+      </section>
+      <section class="admin-card">
+        <h3>API 与调试</h3>
+        <p class="note">调试模块集中在此，访客界面不会显示。</p>
+        <label class="lbl">API Key（留空则使用内置 Key）</label>
+        <div class="form-row"><input id="apiKeyInput" type="text" placeholder="pk-... 或 sk-..."><button id="saveApiKey" class="primary">保存</button></div>
+        <div class="form-row"><button id="testApi">测试连接</button><button id="resetApi">清除自定义 Key</button></div>
+        <div id="apiMsg" class="hint"></div>
+        <label class="lbl">系统状态</label>
+        <div id="debugInfo" class="debug"></div>
+        <label class="lbl">管理员密码</label>
+        <div class="form-row"><input id="newAdminPass" placeholder="新管理员密码"><button id="saveAdminPass">修改</button></div>
+        <div class="form-row"><button id="clearLocal">清空本地账号改动</button></div>
+      </section>
+    </div>
+  </main>
+</div>
+
 <div id="modal" class="modal" hidden>
-<div class="mask" id="mask"></div>
-<div class="dialog">
-<button class="close" id="close">&times;</button>
-<div id="detail"></div>
+  <div class="mask" id="mask"></div>
+  <div class="dialog"><button class="close" id="close">&times;</button><div id="detail"></div></div>
 </div>
-</div>
-<script src="app.js"></script>
+
 <script src="localqa.js?v=3"></script>
-<script src="chat.js?v=3"></script>
+<script src="chat.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="auth.js?v=4"></script>
 </body>
 </html>
