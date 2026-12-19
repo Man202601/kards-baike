@@ -1,44 +1,160 @@
-/* KARDS 卡牌百科 — 战桌档案风格
-   页面是做旧木质战桌，面板是泛黄羊皮纸，点缀磨损黄铜。
-   质感由 SVG 噪声纹理生成，非彩色渐变。 */
+/* KARDS 卡牌百科 — 舰队(FLOTILLA)总部 · 舰船引擎室风格
+   背景为深色菱形花纹防滑钢板，四周是铆接钢墙、红色手轮阀门、管道与发光信号灯。
+   面板保持泛黄羊皮纸档案质感。质感由 SVG 生成，无彩色渐变。 */
 :root{
-  --wood:#2a2018;          /* 做旧木桌底 */
-  --wood-dark:#1e1712;
+  --steel:#2b2d2c;         /* 舰队钢板主色 */
+  --steel-dark:#1a1c1b;
+  --steel-light:#3b3e3c;
   --paper:#d9cfb7;         /* 泛黄羊皮纸 */
   --paper-2:#cfc3a7;
   --paper-ink:#2a2419;
-  --ink:#e8dfc9;           /* 桌上浅色字 */
-  --ink-dim:#b1a68e;
+  --ink:#e9e6dd;           /* 钢墙上浅色字 */
+  --ink-dim:#a8aaa4;
   --brass:#b49355;         /* 磨损黄铜 */
   --brass-dim:#7d6538;
   --olive:#8a9a6b;         /* 军绿 */
   --rust:#c47055;          /* 铁锈红 */
-  --line:#6b583c;          /* 木/金属描边 */
-  --line-2:#8a7350;
+  --valve:#9d3b32;         /* 手轮阀门红 */
+  --signal:#ff5a44;        /* 红色信号灯 */
+  --line:#4a4d4b;
+  --line-2:#6e726f;
   --rt-size:15px;
   --rt-weight:700;
   --rt-code-weight:700;
   --rt-code-size:1.04em;
 
-  /* SVG 噪声纹理：木纹（横向）与做旧纸浆颗粒 */
-  --tex-wood:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.16' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='360' height='360' filter='url(%23w)' opacity='0.55'/%3E%3C/svg%3E");
+  /* 菱形花纹钢板（diamond plate）：交叉斜向凸起条 */
+  --tex-plate:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%232b2d2c'/%3E%3Cg stroke='%23393d3b' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M-10 30 L30 -10 M50 90 L90 50 M-10 90 L30 130 M50 30 L90 -10'/%3E%3C/g%3E%3Cg stroke='%231f2221' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M30 50 L70 10 M90 110 L130 70 M30 110 L70 150 M90 50 L130 10'/%3E%3C/g%3E%3Cg stroke='%234a4e4c' stroke-width='2' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M-8 26 L26 -8 M52 86 L86 52 M-8 86 L26 126 M52 26 L86 -8'/%3E%3Cpath d='M26 46 L66 6 M86 106 L126 66 M26 106 L66 146 M86 46 L126 6'/%3E%3C/g%3E%3C/svg%3E");
+  --tex-grime:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
   --tex-paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-size:14px;
-  background-color:var(--wood);
-  background-image:
-    radial-gradient(ellipse 78% 62% at 50% 38%,rgba(255,236,196,.15) 0%,rgba(255,236,196,0) 46%,rgba(10,7,4,.30) 78%,rgba(6,4,2,.60) 100%),
-    var(--tex-wood);
-  background-attachment:fixed,scroll;
-  background-blend-mode:normal,overlay}
+  background-color:var(--steel-dark);background-image:var(--tex-plate)}
+/* 钢板中央打光：中间亮、四周暗，纯明暗光影 */
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 82% 68% at 50% 40%,rgba(255,255,255,.05) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.30) 78%,rgba(0,0,0,.62) 100%)}
 body.modal-open{overflow:hidden}
+
+/* ===== 舰队 HQ 场景：真 3D 舰船引擎室（透视 + 抬升 + 侧面厚度 + 落地投影） ===== */
+.fleet-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:1000px;perspective-origin:50% 42%}
+.fleet-scene .struct{position:absolute;pointer-events:none;transform-style:preserve-3d}
+/* 铆钉排 */
+.rivet-row{display:flex;gap:22px}
+.rivet{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#8b8e8a,#3a3d3b 60%,#1c1e1d);
+  box-shadow:0 1px 2px rgba(0,0,0,.7),inset 0 1px 1px rgba(255,255,255,.25)}
+/* 顶部/底部钢梁压条（有厚度的金属梁） */
+.steel-beam{left:0;right:0;height:20px;
+  background:linear-gradient(180deg,#6a6e6b 0%,#4a4e4b 18%,#2a2d2b 55%,#171918 100%);
+  border-top:1px solid #838783;border-bottom:2px solid #0e100f;
+  box-shadow:0 3px 0 #0c0e0d,0 6px 14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+.steel-beam.top{top:0}.steel-beam.bottom{bottom:0}
+/* 立体竖管道：椭圆顶盖 + 圆柱侧面 + 法兰环 + 投影 */
+.pipe{position:absolute;pointer-events:none;width:34px;transform-style:preserve-3d}
+.pipe .side{position:absolute;inset:0;border-radius:0;
+  background:linear-gradient(90deg,#181a19 0%,#4c504d 22%,#727672 42%,#3a3d3b 64%,#161817 100%);
+  box-shadow:0 0 0 1px #0d0f0e,6px 10px 16px rgba(0,0,0,.55)}
+.pipe .lip{position:absolute;top:-7px;left:-2px;right:-2px;height:15px;border-radius:50%;
+  background:linear-gradient(180deg,#7c807c,#333634 70%,#1b1d1c);
+  border:1px solid #121413;box-shadow:inset 0 2px 2px rgba(255,255,255,.25),0 3px 4px rgba(0,0,0,.6)}
+.pipe .band{position:absolute;left:-4px;right:-4px;height:16px;border-radius:3px;
+  background:linear-gradient(90deg,#252827,#6b6f6b 45%,#242625);border:1px solid #121413;box-shadow:0 3px 5px rgba(0,0,0,.55)}
+/* 装置统一底座投影（落在桌面上） */
+.ground{position:absolute;left:50%;bottom:-6px;width:140px;height:34px;transform:translateX(-50%) rotateX(72deg) translateZ(-2px);
+  border-radius:50%;background:radial-gradient(ellipse,rgba(0,0,0,.7),rgba(0,0,0,0) 70%);pointer-events:none}
+/* 可互动装置容器：四角，preserve-3d 让内部立体层次成立 */
+.fleet-device{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  transform-style:preserve-3d;transform:rotateX(9deg)}
+.fleet-device *{pointer-events:auto}
+/* ===== 立体红色手轮阀门 ===== */
+.valve{position:relative;width:128px;height:128px;border-radius:50%;cursor:grab;border:none;background:none;padding:0;
+  transform-style:preserve-3d;
+  transform:translateZ(var(--tz,30px)) rotate(var(--vr,0deg)) translateY(var(--vy,0px)) scale(var(--vs,1));
+  transition:transform .14s,filter .2s;filter:drop-shadow(0 10px 12px rgba(0,0,0,.65))}
+.valve.dragging{cursor:grabbing;transition:none}
+/* 阀体侧壁（厚度）：暗色圆盘在轮盘之后 */
+.valve .body{position:absolute;inset:14px;border-radius:50%;
+  background:radial-gradient(circle at 38% 34%,#7a2d26,#4a1c18 60%,#2e100e);
+  box-shadow:0 10px 0 #210b09,0 14px 18px rgba(0,0,0,.7),inset 0 3px 6px rgba(255,255,255,.18)}
+/* 手轮正面框 */
+.valve .wheel{position:absolute;inset:8px;border-radius:50%;border:12px solid var(--valve);
+  background:radial-gradient(circle at 50% 50%,transparent 0 28%,rgba(157,59,50,.22) 28% 100%);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),inset 0 3px 5px rgba(255,255,255,.25),0 0 0 3px #5d2420,0 4px 0 #43160f;
+  transform:translateZ(6px)}
+.valve .spoke{position:absolute;left:50%;top:50%;width:11px;height:98px;margin:-49px 0 0 -5.5px;border-radius:4px;
+  background:linear-gradient(90deg,#571f1a,var(--valve) 40%,#b84a3e 62%,#5a201b);
+  box-shadow:0 3px 4px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.25);transform:translateZ(7px)}
+.valve .hub{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#e8c67c,#9a7734 55%,#4a3718);
+  box-shadow:0 4px 6px rgba(0,0,0,.7),inset 0 2px 2px rgba(255,255,255,.5),0 0 0 3px #3a2b12;
+  transform:translateZ(14px)}
+.valve:hover .hub{box-shadow:0 4px 6px rgba(0,0,0,.7),inset 0 2px 2px rgba(255,255,255,.5),0 0 0 3px #3a2b12,0 0 14px rgba(212,160,80,.6)}
+/* 立体阀杆（圆柱）：升降时高度变化 → 阀体凸出/缩回 */
+.valve .pipe-stem{position:absolute;left:50%;bottom:-80px;width:30px;height:86px;margin-left:-15px;border-radius:0;
+  background:linear-gradient(90deg,#1c1e1d,#5c605d 30%,#828682 48%,#3a3d3b 68%,#171918 100%);
+  box-shadow:0 0 0 1px #0d0f0e,6px 8px 12px rgba(0,0,0,.6);
+  transform:translateZ(-6px);transition:height .35s ease,bottom .35s ease}
+.valve .stem-lip{position:absolute;left:50%;bottom:-88px;width:38px;height:14px;margin-left:-19px;border-radius:50%;
+  background:linear-gradient(180deg,#7c807c,#2e312f);border:1px solid #121413;box-shadow:0 3px 4px rgba(0,0,0,.6);transform:translateZ(-6px)}
+.valve{--lift:.5}
+.valve.rise .pipe-stem{height:124px}.valve.sink .pipe-stem{height:52px}
+/* ===== 圆形压力表：立体表壳（厚壁圆柱 + 玻璃盖 + 指针在上方）===== */
+.gauge{position:relative;width:110px;height:110px;border-radius:50%;cursor:pointer;border:none;padding:0;background:none;
+  transform-style:preserve-3d;transform:translateZ(34px) rotateX(6deg);transition:transform .15s,filter .2s;
+  filter:drop-shadow(0 12px 12px rgba(0,0,0,.65))}
+.gauge:hover{transform:translateZ(40px) rotateX(6deg) scale(1.03)}
+/* 表壳侧壁 */
+.gauge .case{position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(135deg,#6a6e6b,#2a2d2b 42%,#141615 70%,#4a4d4b);
+  box-shadow:0 9px 0 #0d0f0e,0 14px 20px rgba(0,0,0,.7),inset 0 2px 3px rgba(255,255,255,.2)}
+/* 表盘面（在壳体上方 translateZ） */
+.gauge .face{position:absolute;inset:9px;border-radius:50%;background:#ddd6c4;
+  background-image:repeating-conic-gradient(from 220deg,#333 0 1deg,transparent 1deg 18deg);
+  box-shadow:inset 0 0 12px rgba(0,0,0,.45);transform:translateZ(10px)}
+.gauge .face::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#e7e0ce;box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
+/* 玻璃反光 */
+.gauge .glass{position:absolute;inset:9px;border-radius:50%;transform:translateZ(13px);pointer-events:none;
+  background:linear-gradient(125deg,rgba(255,255,255,.35) 0%,rgba(255,255,255,0) 38%,rgba(255,255,255,.08) 70%,rgba(255,255,255,0) 100%)}
+.gauge .needle{position:absolute;left:50%;top:50%;width:3px;height:36px;margin-left:-1.5px;margin-top:-33px;background:#a8322a;
+  transform-origin:50% 33px;transform:rotate(-52deg) translateZ(12px);transition:transform .5s cubic-bezier(.3,1.4,.5,1);border-radius:2px;z-index:2;box-shadow:0 2px 3px rgba(0,0,0,.45)}
+.gauge .pin{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:#3a3d3b;z-index:3;
+  transform:translateZ(15px);box-shadow:0 2px 3px rgba(0,0,0,.65),inset 0 1px 1px rgba(255,255,255,.4)}
+.gauge .glabel{position:absolute;left:0;right:0;bottom:22px;text-align:center;font-size:8px;letter-spacing:1px;color:#5a5040;z-index:2;transform:translateZ(12px)}
+/* 压力表喷出的蒸汽 */
+.steam{position:absolute;left:50%;top:50%;pointer-events:none;z-index:9;width:0;height:0;transform-style:preserve-3d;transform:translateZ(50px)}
+.steam i{position:absolute;width:var(--s,34px);height:var(--s,34px);border-radius:50%;left:0;top:0;
+  background:radial-gradient(circle,rgba(245,245,240,.85),rgba(220,222,216,.45) 55%,rgba(220,222,216,0) 72%);
+  filter:blur(3px);opacity:0;transform:translate(-50%,-50%) scale(.3);
+  animation:puff var(--dur,.9s) cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes puff{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+  18%{opacity:.95}
+  100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--sc,3.2))}}
+/* ===== 立体信号灯 ===== */
+.beacon{position:relative;width:64px;height:88px;cursor:pointer;background:none;border:none;padding:0;
+  transform-style:preserve-3d;transform:translateZ(30px);filter:drop-shadow(0 10px 12px rgba(0,0,0,.7))}
+.beacon .housing{position:absolute;inset:6px 6px 8px;border-radius:10px;
+  background:linear-gradient(90deg,#1e201f 0%,#565a57 30%,#828682 48%,#333634 68%,#171918 100%);
+  border:1px solid #0f1110;box-shadow:0 6px 0 #0c0e0d,0 12px 16px rgba(0,0,0,.6)}
+.beacon .lens{position:absolute;left:14px;right:14px;top:12px;height:42px;border-radius:8px;background:#57201c;
+  box-shadow:inset 0 3px 8px rgba(0,0,0,.85);transform:translateZ(9px);transition:background .25s,box-shadow .25s}
+.beacon.on .lens{background:radial-gradient(circle at 50% 42%,#ffe1b0,#ff5a44 46%,#a8201a);
+  box-shadow:inset 0 0 10px rgba(255,220,180,.95),0 0 20px 7px rgba(255,90,68,.6),0 0 46px 16px rgba(255,70,50,.3)}
+.beacon .cap{position:absolute;left:0;right:0;top:0;height:13px;border-radius:5px 5px 0 0;
+  background:linear-gradient(180deg,#838783,#3a3d3b 60%,#1b1d1c);border:1px solid #0f1110;box-shadow:0 3px 5px rgba(0,0,0,.55);transform:translateZ(4px)}
+/* 音效开关按钮 */
+.sound-toggle{position:fixed;right:16px;bottom:16px;z-index:8;pointer-events:auto;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--line-2);background:rgba(28,30,29,.85);color:var(--ink);font-size:17px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 3px 10px rgba(0,0,0,.5);transition:background .15s}
+.sound-toggle:hover{background:rgba(58,62,59,.95);border-color:var(--brass)}
+.fleet-hint{position:fixed;left:16px;bottom:16px;z-index:8;font-size:11px;letter-spacing:.5px;color:rgba(233,230,221,.5);pointer-events:none}
+@media(max-width:700px){.fleet-device,.pipe,.steel-beam .rivet-row{display:none!important}}
 [hidden]{display:none!important}
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px}
 button,select,input{font-family:inherit;font-size:13px}
-button{cursor:pointer;border:1px solid var(--line-2);border-radius:2px;background:#3a2e22;color:var(--ink);padding:8px 13px;letter-spacing:.5px;transition:background .12s,border-color .12s}
-button:hover:not(:disabled){background:#4a3b2b;border-color:var(--brass)}
+button{cursor:pointer;border:1px solid var(--line-2);border-radius:2px;background:#333634;color:var(--ink);padding:8px 13px;letter-spacing:.5px;transition:background .12s,border-color .12s}
+button:hover:not(:disabled){background:#444844;border-color:var(--brass)}
 button:disabled{opacity:.4;cursor:not-allowed}
 button.primary{background:var(--brass-dim);color:#1c150e;border-color:var(--brass);font-weight:700}
 button.primary:hover:not(:disabled){background:var(--brass)}
@@ -69,8 +185,8 @@ input:focus,select:focus{border-color:var(--brass)}
 .row-btns{display:flex;gap:8px;justify-content:flex-end}
 
 /* 顶栏：磨损黄铜压条 */
-.topbar{background-color:var(--wood-dark);background-image:var(--tex-wood);background-blend-mode:overlay;
-  color:var(--ink);padding:14px 0;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--brass-dim);box-shadow:0 3px 12px rgba(0,0,0,.45)}
+.topbar{background-color:var(--steel-dark);background-image:var(--tex-plate);background-blend-mode:overlay;
+  color:var(--ink);padding:14px 0;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--brass-dim);box-shadow:0 3px 12px rgba(0,0,0,.45);backdrop-filter:blur(2px)}
 .bar-inner{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
 .brand{font-size:17px;font-weight:700;letter-spacing:2px;color:var(--ink);padding-left:14px;border-left:4px solid var(--brass)}
 .topbar nav{display:flex;gap:22px;flex:1}
