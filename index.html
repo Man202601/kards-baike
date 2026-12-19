@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kards 卡牌图鉴</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<h1>KARDS 卡牌图鉴</h1>
+<p class="sub">1678 张卡牌 · 图片与完整信息 · 离线数据</p>
+</div>
+</header>
+<main class="wrap">
+<section class="panel">
+<input id="q" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词，例如：闪击、坦克、斯大林格勒" autocomplete="off">
+<div class="filters">
+<select id="faction"><option value="">全部阵营</option></select>
+<select id="type"><option value="">全部类型</option></select>
+<select id="set"><option value="">全部套装</option></select>
+<select id="sort"><option value="name">按名称排序</option><option value="cost">按费用排序</option><option value="faction">按阵营排序</option></select>
+<button id="clear">重置</button>
+</div>
+<div class="bar"><span id="count"></span><span id="tip">点击卡牌查看大图与完整信息</span></div>
+</section>
+<div id="grid" class="grid"></div>
+<div id="more" class="more"><button id="moreBtn">加载更多</button></div>
+</main>
+<div id="chat"><div class="chatbox">
+<div class="chathead"><span>Kards AI 百科</span><span id="aiState">基于全站 1736 条资料</span></div>
+<div class="keyset"><label>API Key（可选，填一次即可）</label><input id="apikey" type="password" placeholder="sk-... 从 cloud.siliconflow.cn 获取"><button id="savekey">保存</button><span id="keymsg"></span></div>
+<div id="msgs"><div class="msg bot">你好！我是 Kards 百科助手。可以问我卡牌数据、机制词条、扩展包、玩法等，例如“闪击坦克有哪些”“什么是部署”。</div></div>
+<div class="chatinput"><input id="aiq" placeholder="用自然语言提问…"><button id="aisend">发送</button></div>
+</div></div>
+<div id="modal" class="modal" hidden>
+<div class="mask" id="mask"></div>
+<div class="dialog">
+<button class="close" id="close">&times;</button>
+<div id="detail"></div>
+</div>
+</div>
+<script src="app.js"></script>
+<script src="localqa.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>
