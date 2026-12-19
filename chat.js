@@ -6,10 +6,17 @@ fetch('knowledge.json').then(r => r.json()).then(d => { KB = d; }).catch(() => {
 fetch('cards.json').then(r => r.json()).then(d => { CARDS = d; }).catch(() => {});
 
 function score(text, q) {
-  const terms = q.toLowerCase().replace(/[，。？！、,.?!]/g, ' ').split(/\s+/).filter(x => x.length > 1);
   const t = text.toLowerCase();
+  const clean = q.toLowerCase().replace(/[，。？！、,.?!：:；;「」《》""''\s]/g, '')
+    .replace(/什么是|是什么|什么意思|请解释|介绍一下|有哪些|列出|告诉我|关于|请问|的|吗|呢/g, '');
+  const words = new Set();
+  if (clean.length > 1) words.add(clean);
+  const han = clean.replace(/[^\u4e00-\u9fa5]/g, '');
+  for (let n = 2; n <= 4; n++) {
+    for (let i = 0; i + n <= han.length; i++) words.add(han.slice(i, i + n));
+  }
   let s = 0;
-  for (const w of terms) {
+  for (const w of words) {
     if (t.includes(w)) s += w.length * 2;
   }
   return s;
@@ -56,7 +63,8 @@ async function ask() {
   }
   const wait = addMsg('正在检索资料并思考…', 'bot');
   const context = retrieve(q);
-  const system = '你是 Kards（二战卡牌游戏）中文百科助手。必须严格依据下面提供的资料回答，不要编造资料里没有的内容。资料里没有就说“资料中没有相关记载”。回答简洁、用中文。\n\n资料：\n' + (context || '（未检索到相关资料）');
+  const local = localAnswer(q);
+  const system = '你是 Kards（二战卡牌游戏）中文百科助手。必须严格依据下面提供的资料回答，不要编造资料里没有的内容。资料里没有就说“资料中没有相关记载”。回答简洁、用中文。\n\n资料：\n' + (context || '（未检索到相关资料）') + '\n\n本地检索结果：\n' + local;
   try {
     const r = await fetch(API_URL, {
       method: 'POST',
