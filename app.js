@@ -79,21 +79,45 @@ function render(){
   if(page>maxPage())page=maxPage();
   const s=(page-1)*PER,arr=list.slice(s,s+PER);
   document.getElementById('grid').innerHTML=arr.map((c,i)=>`<div class="card" data-i="${s+i}"><img loading="lazy" src="${esc(c.img)}" alt=""><b>${esc(c.name)}</b><span>${esc(tr('Faction',c.faction))} · ${esc(tr('CardType',c.type))}${c.cost?' · '+esc(c.cost):''}</span></div>`).join('');
-  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>openCard(list[+el.dataset.i]));
+  document.querySelectorAll('.card').forEach(el=>el.onclick=()=>openCard(list[+el.dataset.i],+el.dataset.i));
   document.getElementById('pageInfo').textContent=`第 ${page} / ${maxPage()} 页 · 共 ${list.length} 张`;
   document.getElementById('pageJump').value=page;
   document.getElementById('prevPage').disabled=page<=1;
   document.getElementById('nextPage').disabled=page>=maxPage();
 }
-function openCard(c){
+/* 弹窗开关：打开时锁定背景滚动，关闭时恢复，避免滚轮穿透到弹窗后面的页面 */
+let modalCardIndex=-1;
+function openModal(){
+  document.getElementById('modal').hidden=false;
+  document.body.classList.add('modal-open');
+  const dlg=document.querySelector('#modal .dialog');
+  if(dlg)dlg.scrollTop=0;
+}
+function closeModal(){
+  document.getElementById('modal').hidden=true;
+  document.body.classList.remove('modal-open');
+  modalCardIndex=-1;
+}
+function openCard(c,idx){
   const row=(k,v)=>v?`<div class="row"><b>${k}</b>${window.richInline(v)}</div>`:'';
+  if(typeof idx==='number')modalCardIndex=idx;
+  const nav=(modalCardIndex>=0)?`<div class="detail-nav">
+    <button id="cardPrev" ${modalCardIndex<=0?'disabled':''}>&larr; 上一张</button>
+    <span>${modalCardIndex+1} / ${list.length}</span>
+    <button id="cardNext" ${modalCardIndex>=list.length-1?'disabled':''}>下一张 &rarr;</button>
+  </div>`:'';
   document.getElementById('detail').innerHTML=`<div class="detail"><img src="${esc(c.img)}"><div class="info"><h2>${esc(c.name)}</h2><div class="en">${esc(c.en)}</div>
   ${row('阵营',tr('Faction',c.faction))}${row('类型',[tr('CardType',c.type),tr('UnitType',c.unit)].filter(Boolean).join(' / '))}
   ${row('稀有度',tr('Rarity',c.rarity))}${row('套装',tr('CardSet',c.set))}
   ${row('数值',[c.cost?'指挥点 '+c.cost:'',c.attack||c.defense?'攻/防 '+c.attack+'/'+c.defense:'',c.range?'射程 '+c.range:''].filter(Boolean).join('　'))}
   ${row('关键词',kw(c.keywords))}${row('效果',c.desc)}
-  ${row('来源','kards.miraheze.org/wiki/'+c.title)}</div></div>`;
-  document.getElementById('modal').hidden=false;
+  ${row('来源','kards.miraheze.org/wiki/'+c.title)}</div></div>${nav}`;
+  if(modalCardIndex>=0){
+    const prev=document.getElementById('cardPrev'),next=document.getElementById('cardNext');
+    if(prev)prev.onclick=()=>{if(modalCardIndex>0)openCard(list[modalCardIndex-1],modalCardIndex-1);};
+    if(next)next.onclick=()=>{if(modalCardIndex<list.length-1)openCard(list[modalCardIndex+1],modalCardIndex+1);};
+  }
+  openModal();
 }
 function initFeed(){
   const cats=['全部',...new Set(feed.map(f=>f.cat))];
@@ -109,12 +133,18 @@ function renderFeed(){
   document.getElementById('feed').innerHTML=arr.map(f=>`<div class="post" data-id="${f.id}"><img class="cover" loading="lazy" src="${esc(f.img)}"><div class="pbody"><span class="tag">${esc(f.cat)}</span><h3>${esc(f.title)}</h3><p>${esc(window.richPlain(f.summary))}</p><div class="src">${esc(f.source)}</div></div></div>`).join('');
   document.querySelectorAll('.post').forEach(el=>el.onclick=()=>{
     const f=feed.find(x=>x.id==+el.dataset.id);
+    modalCardIndex=-1;
     document.getElementById('detail').innerHTML=`<div class="info"><h2>${esc(f.title)}</h2><div class="en">${esc(f.cat)} · ${esc(f.source)}</div><div class="postbody">${window.richText(f.body)}</div></div>`;
-    document.getElementById('modal').hidden=false;
+    openModal();
   });
 }
 document.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('close').onclick=()=>document.getElementById('modal').hidden=true;
-  document.getElementById('mask').onclick=()=>document.getElementById('modal').hidden=true;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('modal').hidden=true;});
+  document.getElementById('close').onclick=closeModal;
+  document.getElementById('mask').onclick=closeModal;
+  document.addEventListener('keydown',e=>{
+    if(document.getElementById('modal').hidden)return;
+    if(e.key==='Escape'){closeModal();return;}
+    if(modalCardIndex>=0&&e.key==='ArrowLeft'&&modalCardIndex>0)openCard(list[modalCardIndex-1],modalCardIndex-1);
+    if(modalCardIndex>=0&&e.key==='ArrowRight'&&modalCardIndex<list.length-1)openCard(list[modalCardIndex+1],modalCardIndex+1);
+  });
 });

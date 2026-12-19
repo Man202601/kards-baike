@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KARDS 卡牌百科</title>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -44,9 +44,9 @@
   <main class="wrap">
 
     <section id="secAI" class="block">
-      <div class="block-head"><h2>AI 百科</h2><span>基于 Kards Wiki 全站资料，用自然语言提问</span></div>
+      <div class="block-head"><h2>AI 百科</h2><span>每次提问实时检索 Kards Wiki 最新资料 · 用自然语言提问</span></div>
       <div class="chatbox">
-        <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等。例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。资料库有记载的回答会标绿边；资料库找不到时 AI 会补充推断并标黄边提醒你核对，请注意辨别。</div></div>
+        <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等，例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。每次提问我都会先联网检索 Kards Wiki 的最新资料再作答。引用到资料的回答会标绿边；联网与资料库都找不到时 AI 会补充推断并标黄边提醒你核对，请注意辨别。</div></div>
         <div class="chatinput"><input id="aiq" placeholder="用自然语言提问…"><button id="aisend" class="primary">发送</button></div>
       </div>
     </section>
@@ -135,8 +135,9 @@
 
 <script src="rich.js?v=1"></script>
 <script src="localqa.js?v=3"></script>
-<script src="chat.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="websearch.js?v=1"></script>
+<script src="chat.js?v=9"></script>
+<script src="app.js?v=8"></script>
 <script src="auth.js?v=6"></script>
 </body>
 </html>

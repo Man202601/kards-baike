@@ -3,8 +3,15 @@ const MODEL = 'deepseek-ai/DeepSeek-V4-Flash';
 const DEFAULT_KEY = 'pk-gtzekvwoarjaihsnaenbnhrfoysiwjwqkzhjhjyqasbvycxt';
 let KB = [], CARDS = [], busy = false;
 
-fetch('knowledge.json?v=2').then(r => r.json()).then(d => { KB = d; }).catch(() => {});
-fetch('cards.json?v=2').then(r => r.json()).then(d => { CARDS = d; }).catch(() => {});
+function fetchRetry(url, tries = 3) {
+  const go = n => fetch(url, { cache: 'no-cache' }).then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }).catch(e => n < tries ? new Promise(res => setTimeout(() => res(go(n + 1)), 600 * n)) : Promise.reject(e));
+  return go(1);
+}
+fetchRetry('knowledge.json?v=3').then(d => { KB = d; }).catch(() => {});
+fetchRetry('cards.json?v=3').then(d => { CARDS = d; }).catch(() => {});
 
 window.getApiKey = function () { return localStorage.getItem('sf_key') || DEFAULT_KEY; };
 
@@ -53,16 +60,17 @@ async function ask() {
   input.value = '';
   busy = true;
   addMsg(q, 'user');
-  const wait = addMsg('正在检索资料并思考…', 'bot');
+  const wait = addMsg('正在联网检索 Kards Wiki 并思考…', 'bot');
+  const live = window.webSearch ? await window.webSearch(q) : '';
   const context = retrieve(q);
   let local = window.localAnswer ? window.localAnswer(q) : '';
   if (local.startsWith('资料里没有找到')) local = '';
   const system = [
     '你是 Kards（二战卡牌游戏）中文百科助手。用中文、简洁回答，并遵守以下规则：',
     '',
-    '【一、资料库优先】',
-    '当下方【资料库】或【检索结果】有相关记载时，以资料为准回答，末尾标注「来源：Kards Wiki 资料库」。',
-    '若你自己的知识与资料库冲突，一律以资料库为准，并简要指出差异。',
+    '【一、资料优先级】',
+    '资料优先级由高到低：①下方【实时联网检索】（本次提问时从 Kards Wiki 实时抓取，含更新日期，为最新资料）→ ②【资料库】→ ③【检索结果】。有记载时以最高优先级的资料为准回答，并标注相应来源。',
+    '实时联网检索里的日期代表该页面最后更新时间，请据此判断时效性；若你自身知识与资料冲突，一律以资料为准，并简要指出差异。',
     '',
     '【二、资料库没有时允许补充，但必须辨真伪】',
     '资料库查不到时，可以用你已有的知识回答，但必须做到：',
@@ -71,6 +79,9 @@ async function ask() {
     '3. 严禁把具体数字、年份、日期、卡牌数值、费用、攻防、版本内容、官方公告原文当作确定事实输出；若必须提及，须同时注明「该数字无法核实」，不得臆造；',
     '4. 结尾给出核实建议与方向：1939 Games 官方公告 / Kards Wiki / 玩家社区，并提醒网上信息真假混杂，需交叉验证；',
     '5. 如果连你也没有可靠把握，直接说明「无法给出可靠回答」，不要硬凑。',
+    '',
+    '【实时联网检索 · 最新】',
+    live || '（本次联网检索无结果，请使用下方本地资料）',
     '',
     '【资料库】',
     context || '（本次未检索到相关资料）',
