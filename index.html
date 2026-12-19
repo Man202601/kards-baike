@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KARDS 卡牌百科</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -45,7 +45,7 @@
 
     <section id="secAI" class="block">
       <div class="block-head"><h2>AI 百科</h2><span>每次提问实时检索 Kards Wiki 最新资料 · 用自然语言提问</span></div>
-      <div class="chatbox">
+      <div class="chatbox paper-panel">
         <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等，例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。每次提问我都会先联网检索 Kards Wiki 的最新资料再作答。引用到资料的回答会标绿边；联网与资料库都找不到时 AI 会补充推断并标黄边提醒你核对，请注意辨别。</div></div>
         <div class="chatinput"><input id="aiq" placeholder="用自然语言提问…"><button id="aisend" class="primary">发送</button></div>
       </div>
@@ -53,7 +53,7 @@
 
     <section id="secCards" class="block">
       <div class="block-head"><h2>全卡牌图鉴</h2><span id="cardsTotal"></span></div>
-      <div class="panel">
+      <div class="panel paper-panel">
         <input id="q" type="search" placeholder="搜索卡牌名称 / 效果 / 关键词" autocomplete="off">
         <div class="filters">
           <select id="faction"><option value="">全部阵营</option></select>
@@ -89,14 +89,14 @@
   </header>
   <main class="wrap admin-wrap">
     <div class="admin-grid">
-      <section class="admin-card">
+      <section class="admin-card paper-panel">
         <h3>账号管理</h3>
         <p class="note">账号只能在这里创建。密码库为明文，保存在浏览器本地。</p>
         <div class="form-row"><input id="newUser" placeholder="新用户名"><input id="newPass" placeholder="密码"><button id="addUser" class="primary">创建账号</button></div>
         <div id="adminMsg" class="hint"></div>
         <table class="tbl"><thead><tr><th>用户名</th><th>密码</th><th>操作</th></tr></thead><tbody id="userList"></tbody></table>
       </section>
-      <section class="admin-card">
+      <section class="admin-card paper-panel">
         <h3>API 与调试</h3>
         <p class="note">调试模块集中在此，访客界面不会显示。</p>
         <label class="lbl">API Key（留空则使用内置 Key）</label>
@@ -109,7 +109,7 @@
         <div class="form-row"><input id="newAdminPass" placeholder="新管理员密码"><button id="saveAdminPass">修改</button></div>
         <div class="form-row"><button id="clearLocal">清空本地账号改动</button></div>
       </section>
-      <section class="admin-card">
+      <section class="admin-card paper-panel">
         <h3>排版设置</h3>
         <p class="note">控制正文、加粗词条与「代码形式」文字的字号和粗细，全站即时生效。</p>
         <div class="rt-setting"><label>正文字号</label>
