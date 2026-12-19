@@ -1,4 +1,8 @@
-/* 舰队(FLOTILLA)总部 — 真 3D 舰船引擎室：管道/表壳/轮体由面片拼成圆柱，圆面竖直正对玩家，可互动 + Web Audio 音效 */
+/* 舰队(FLOTILLA)总部 — 真 3D 舰船引擎室（按真实截图）：
+   左右各一根贯穿整屏的竖管（不断裂），法兰为套管短粗环；
+   手轮/压力表为正圆盘绕竖轴 rotateY 真3D侧立（非2D压扁），有真实厚度；
+   压力表为球鼓腔体（向右后方鼓起）+ 黄铜圈米黄盘黑针，串联在旁通管上；
+   装置紧贴内容区两侧（不贴屏边、不挡卡牌）；Web Audio 音效 */
 (function(){
   'use strict';
   var scene, soundOn = true, audioCtx = null;
@@ -42,118 +46,112 @@
     click:function(){ tone(600,0.04,'square',0.05,400); }
   };
 
-  // —— 3D 几何：用多个面片拼成真圆柱 ——
-  function shade(base){ return function(v){ var m=Math.round(base*v); return 'rgb('+Math.round(m*1.04)+','+m+','+Math.round(m*0.97)+')'; }; }
-  function cylY(r,len,n,colorFn){ // 轴沿 Y 的圆柱（竖管本体）
-    var w=2*Math.PI*r/n+1.6, s='';
+  // —— 3D 几何：面片拼圆柱 ——
+  function shadeColor(base,v){ var m=Math.round(base*v); return 'rgb('+Math.round(m*1.04)+','+m+','+Math.round(m*0.97)+')'; }
+  // 面片亮度函数（-off 为受光偏角）
+  function stripV(a,off){ return 0.45+0.55*Math.abs(Math.cos((a-off)*Math.PI/180)); }
+  // 面片用横向渐变（从本片左边界亮度渐变到右边界亮度）：相邻面片交界两侧颜色连续，
+  // 抗锯齿混色不再产生可见细缝（渐变方向 = 面片局部 +X = 角度增方向，两种圆柱生成器均成立）
+  function stripGrad(base,a,dA,off){
+    return 'linear-gradient(90deg,'+shadeColor(base,stripV(a-dA/2,off))+','+shadeColor(base,stripV(a+dA/2,off))+')';
+  }
+  // 轴沿 Y 的圆柱（竖管 / 横管经 rotateZ / 法兰短粗环）。cap=false 不画端盖（贯穿管两端伸出屏幕）
+  function cylY(r,len,n,base,cap){
+    var w=2*Math.PI*r/n+2.6, dA=360/n, s='';
     for(var i=0;i<n;i++){
-      var a=i*360/n, v=0.4+0.6*Math.abs(Math.cos((a-18)*Math.PI/180));
-      s+='<i class="seg" style="width:'+w+'px;height:'+len+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-len/2)+'px;transform:rotateY('+a+'deg) translateZ('+r+'px);background:'+colorFn(v)+'"></i>';
+      var a=i*dA;
+      s+='<i class="seg" style="width:'+w+'px;height:'+len+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-len/2)+'px;transform:rotateY('+a+'deg) translateZ('+r+'px);background:'+stripGrad(base,a,dA,18)+'"></i>';
     }
-    s+='<i class="seg" style="width:'+(2*r)+'px;height:'+(2*r*0.34)+'px;margin-left:'+(-r)+'px;margin-top:'+(-r*0.17)+'px;transform:rotateX(90deg) translateZ('+(len/2)+'px);border-radius:50%;background:linear-gradient(180deg,#8a8e8a,#2a2d2b);border:1px solid #141615"></i>';
+    if(cap){
+      var capBg='linear-gradient(180deg,#8a8e8a,#2a2d2b)';
+      // 端盖：半径收 0.88、椭圆做薄（纵深 ±0.12r），透视下投影不超出环的轮廓
+      var rc=r*0.88, ch=rc*0.24;
+      s+='<i class="seg" style="width:'+(2*rc)+'px;height:'+ch+'px;margin-left:'+(-rc)+'px;margin-top:'+(-ch/2)+'px;transform:rotateX(90deg) translateZ('+(len/2)+'px);border-radius:50%;background:'+capBg+';border:1px solid #141615"></i>';
+      if(cap==='both'){
+        s+='<i class="seg" style="width:'+(2*rc)+'px;height:'+ch+'px;margin-left:'+(-rc)+'px;margin-top:'+(-ch/2)+'px;transform:rotateX(90deg) translateZ(-'+(len/2)+'px);border-radius:50%;background:linear-gradient(180deg,#6a6e6a,#1e201f);border:1px solid #141615"></i>';
+      }
+    }
     return s;
   }
-  function cylZ(r,depth,n,colorFn){ // 轴沿 Z 的圆柱（表壳侧壁/轮体侧壁，正对观众可见厚度）
-    var w=2*Math.PI*r/n+1.6, s='';
+  function cylZ(r,depth,n,base){ // 轴沿 Z 的圆柱侧壁（轮体/阀座，圆面正对观众、有厚度）
+    var w=2*Math.PI*r/n+2.6, dA=360/n, s='';
     for(var i=0;i<n;i++){
-      var a=i*360/n, v=0.38+0.62*Math.abs(Math.cos((a-24)*Math.PI/180));
-      s+='<i class="seg" style="width:'+w+'px;height:'+depth+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-depth/2)+'px;transform:rotateZ('+a+'deg) translateY('+(-r)+'px) rotateX(90deg);background:'+colorFn(v)+'"></i>';
-    }
-    return s;
-  }
-  function flange(size){ // 法兰接头（短圆柱轮）
-    var r=size/2, n=12, w=2*Math.PI*r/n+1.6, s='';
-    for(var i=0;i<n;i++){
-      var a=i*360/n, v=0.5+0.5*Math.abs(Math.cos((a-20)*Math.PI/180));
-      s+='<i class="seg" style="width:'+w+'px;height:12px;margin-left:'+(-w/2)+'px;margin-top:-6px;transform:rotateZ('+a+'deg) translateY('+(-r)+'px) rotateX(90deg);background:'+shade(120)(v)+'"></i>';
+      var a=i*dA;
+      s+='<i class="seg" style="width:'+w+'px;height:'+depth+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-depth/2)+'px;transform:rotateZ('+a+'deg) translateY('+(-r)+'px) rotateX(90deg);background:'+stripGrad(base,a,dA,24)+'"></i>';
     }
     return s;
   }
 
-  // 竖直手轮：轮体侧壁（真 3D 圆柱）+ 正面轮环/辐条/毂（圆面竖直正对玩家）
+  // 手轮：黑色螺栓阀座（接主管）+ 正圆轮盘（rotateY 真3D侧立，含轮体侧壁 + 4辐条 + 毂）
+  // stem = 伸缩杆：随轮盘一起沿轴移动（--vx），末端始终顶在轮毂中心，尾部始终插在主管的固定套管里
   function wheelHTML(){
-    return '<span class="wheel-body">'+cylZ(36,16,18,shade(115))+'</span>'+
-      '<span class="wheel-ring"></span>'+
-      '<span class="spoke" style="transform:translateZ(11px) rotate(0deg)"></span>'+
-      '<span class="spoke" style="transform:translateZ(11px) rotate(60deg)"></span>'+
-      '<span class="spoke" style="transform:translateZ(11px) rotate(120deg)"></span>'+
-      '<span class="hub"></span>'+
-      '<span class="stem"></span>';
-  }
-  function springHTML(){
-    var s='';
-    for(var i=0;i<9;i++) s+='<i style="top:'+(i*12)+'px;width:30px;height:12px"></i>';
-    return s;
+    return '<span class="stem">'+cylY(4.5,56,18,120,false)+'</span>'+
+      '<span class="seat">'+cylZ(24,10,20,38)+'</span>'+
+      '<span class="wheel">'+
+        '<span class="rim front"></span>'+
+        '<span class="spoke" style="transform:translateZ(9px) rotate(0deg)"></span>'+
+        '<span class="spoke" style="transform:translateZ(9px) rotate(45deg)"></span>'+
+        '<span class="spoke" style="transform:translateZ(9px) rotate(90deg)"></span>'+
+        '<span class="spoke" style="transform:translateZ(9px) rotate(135deg)"></span>'+
+        '<span class="hub"></span>'+
+      '</span>';
   }
 
   function build(){
-    var H=window.innerHeight;
-    var top=Math.round(H*0.06);
-    var vLen=Math.max(360,Math.round(H-150));
-    var valveY=Math.round(H*0.42);
-    var gaugeY=Math.round(H*0.34);
+    var W=window.innerWidth, H=window.innerHeight;
+    var contentW=Math.min(1080,W-40), contentL=(W-contentW)/2;
+    var LX=Math.round(contentL-100), RX=Math.round(contentL+contentW+100); // 竖管紧贴内容区两侧
+    var GBodyX=RX-28;                         // 右表球鼓腔体中心 x（串联在旁通竖管上）
+        var valveY=Math.round(H*0.40);
+    var gaugeY=Math.round(H*0.42);
     var beaconY=Math.round(H*0.66);
-    var springY=Math.round(H*0.50);
-    var boxY=Math.round(H*0.60);
-    var R=17; // 主管半径
+    var flanges=[0.14,0.52,0.86].map(function(f){ return Math.round(H*f); });
 
-    function vp(x,y,len,r,shadeBase){ // 竖管
-      return '<div class="pipe3" style="left:'+x+'px;top:'+y+'px">'+cylY(r||R,len,16,shade(shadeBase||150))+'</div>';
+    function V(x,y,len,r,sh){ return '<div class="pipe3" style="left:'+x+'px;top:'+y+'px">'+cylY(r,len,24,sh||150,false)+'</div>'; }
+    // 贯穿竖管：多段短面片堆叠（每片≤450px，重叠20px），避免超长面片底部丢画
+    function VFull(x,r,sh){
+      var out='',step=430,y;
+      for(y=-20;y<H+20;y+=step){
+        var len=Math.min(step+20,H+20-y);
+        out+=V(x,y+len/2,len,r,sh);
+      }
+      return out;
     }
-    function hp(x,y,len,r,shadeBase){ // 横管（左定位）
-      return '<div class="pipe3 h" style="left:'+x+'px;top:'+y+'px">'+cylY(r||R,len,16,shade(shadeBase||150))+'</div>';
-    }
-    function hr(x,y,len,r,shadeBase){ // 横管（右定位）
-      return '<div class="pipe3 h" style="right:'+x+'px;top:'+y+'px">'+cylY(r||R,len,16,shade(shadeBase||150))+'</div>';
-    }
+    function Hp(x,y,len,r,sh){ return '<div class="pipe3 h" style="left:'+x+'px;top:'+y+'px">'+cylY(r,len,20,sh||140,false)+'</div>'; }
+    function El(x,y,d){ return '<div class="elbow" style="left:'+(x-d/2)+'px;top:'+(y-d/2)+'px;width:'+d+'px;height:'+d+'px"></div>'; }
 
     scene=document.createElement('div'); scene.className='fleet-scene';
-    scene.innerHTML=
-      '<div class="rig" id="fRig">'+
-        '<div class="fleet-glow"></div>'+
+    var html='<div class="rig" id="fRig"><div class="fleet-glow"></div>';
 
-        /* ===== 左侧：灰白主管 + 顶部横折 + 一组红色手轮 + 弹簧 + 设备箱 ===== */
-        hp(24,top+52,230,17,150)+
-        '<div class="elbow" style="left:112px;top:'+(top+26)+'px;width:52px;height:52px"></div>'+
-        vp(129,top+58,vLen,17,150)+
-        '<div class="pipe3" style="left:129px;top:'+(top+210)+'px">'+flange(40)+'</div>'+
-        '<div class="pipe3" style="left:129px;top:'+(boxY-24)+'px">'+flange(40)+'</div>'+
-        // 支管 + 主手轮（竖直圆面）
-        hp(150,valveY,86,13,140)+
-        '<div class="fleet-device" style="left:212px;top:'+(valveY-40)+'px">'+
-          '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button>'+
-        '</div>'+
-        // 支管 + 次手轮
-        hp(150,valveY+112,74,12,140)+
-        '<div class="fleet-device" style="left:206px;top:'+(valveY+88)+'px">'+
-          '<button class="valve" id="fValve2" title="上下拖动拧动阀门" aria-label="拧动阀门" style="--sc:.76">'+wheelHTML()+'</button>'+
-        '</div>'+
-        '<div class="spring" style="left:286px;top:'+springY+'px">'+springHTML()+'</div>'+
-        '<div class="eqbox" style="left:96px;top:'+boxY+'px;width:56px;height:76px"><i></i><i></i><i></i><i></i></div>'+
-        '<div class="elbow" style="left:112px;top:'+(top+58+vLen-10)+'px;width:52px;height:52px"></div>'+
-        hp(120,top+58+vLen+16,240,17,150)+
+    /* ===== 左侧：贯穿竖管 + 顶部球弯头 + 法兰 + 手轮 + K/0 仪表 ===== */
+    html+=VFull(LX,17,150);
+    html+=El(LX,Math.round(H*0.07),54);
+    flanges.forEach(function(y){ html+='<div class="pipe3" style="left:'+LX+'px;top:'+y+'px">'+cylY(21,18,30,140,'both')+'</div>'; });
+    html+=Hp(LX+28,valveY,36,6,120);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
+    html+='<div class="fleet-device" style="left:'+(LX-14)+'px;top:'+(valveY-52)+'px">'+
+            '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button></div>';
+    html+='<div class="gaugebox" style="left:'+(LX-26)+'px;top:'+Math.round(H*0.72)+'px;width:46px;height:44px;font-size:20px">K<span style="font-size:12px;opacity:.8">/0</span></div>';
 
-        /* ===== 右侧：主管 + 斜向红锈管 + 竖直压力表 + 警示灯 ===== */
-        '<div class="pipe3" style="right:129px;top:'+(top+58)+'px">'+cylY(17,vLen,16,shade(150))+'</div>'+
-        '<div class="elbow" style="right:112px;top:'+(top+26)+'px;width:52px;height:52px"></div>'+
-        hr(110,top+52,230,17,150)+
-        '<div class="pipe3" style="right:129px;top:'+(top+160)+'px">'+flange(40)+'</div>'+
-        // 斜向红色锈管（真 3D 圆柱，旋转 22 度）
-        '<div class="pipe3" style="right:168px;top:'+(gaugeY-176)+'px;transform:rotateZ(22deg)">'+cylY(15,262,16,shade(122))+'</div>'+
-        '<div class="pipe3" style="right:200px;top:'+(gaugeY-174)+'px;transform:rotateZ(22deg)">'+flange(42)+'</div>'+
-        // 压力表支管 + 竖直表盘（圆面正对玩家）
-        hr(124,gaugeY+52,84,13,140)+
-        '<div class="fleet-device" style="right:206px;top:'+gaugeY+'px">'+
-          '<button class="gauge" id="fGauge" title="点击喷出蒸汽" aria-label="压力表，点击喷出蒸汽">'+
-            '<span class="case">'+cylZ(50,26,22,shade(135))+'</span>'+
-            '<span class="dial"></span><span class="glass"></span>'+
-            '<span class="needle" style="transform:translateZ(19px) rotate(-35deg)"></span><span class="pin"></span>'+
-          '</button>'+
-        '</div>'+
-        '<div class="beacon" id="fBeacon" style="right:122px;top:'+beaconY+'px" title="警示灯"><span class="bulb"></span></div>'+
-        '<div class="elbow" style="right:112px;top:'+(top+58+vLen-10)+'px;width:52px;height:52px"></div>'+
-        hr(110,top+58+vLen+16,240,17,150)+
-      '</div>';
+    /* ===== 右侧：贯穿竖管 + 法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
+    html+=VFull(RX,17,150);
+    flanges.forEach(function(y){ html+='<div class="pipe3" style="left:'+RX+'px;top:'+y+'px">'+cylY(21,18,30,140,'both')+'</div>'; });
+    // 旁通管：主管→上横管→弯头→上竖管→表体→下竖管→弯头→下横管→主管
+    html+=V(GBodyX,gaugeY-78,60,12,140);
+    html+=El(GBodyX,gaugeY-108,40);
+    html+=Hp((GBodyX+RX)/2,gaugeY-108,Math.abs(RX-GBodyX)+24,12,140);
+    html+=V(GBodyX,gaugeY+72,52,12,140);
+    html+=El(GBodyX,gaugeY+98,40);
+    html+=Hp((GBodyX+RX)/2,gaugeY+98,Math.abs(RX-GBodyX)+24,12,140);
+    // 球鼓压力表：腔体向右后方鼓起，表盘组 head 整体 rotateY 侧立
+    html+='<div class="fleet-device" style="left:'+(GBodyX-70)+'px;top:'+(gaugeY-56)+'px">'+
+            '<button class="gauge" id="fGauge" title="点击喷出蒸汽" aria-label="压力表，点击喷出蒸汽">'+
+              '<span class="body"></span>'+
+              '<span class="head"><span class="dial"></span><span class="needle" style="transform:rotate(-30deg)"></span><span class="pin"></span></span>'+
+            '</button></div>';
+    html+='<div class="beacon" id="fBeacon" style="left:'+(RX-6)+'px;top:'+beaconY+'px" title="警示灯"><span class="bulb"></span></div>';
+
+    html+='</div>';
+    scene.innerHTML=html;
     document.body.insertBefore(scene,document.body.firstChild);
 
     var btn=document.createElement('button');
@@ -163,51 +161,44 @@
     hint.className='fleet-hint'; hint.textContent='舰队总部 · 拖动红色手轮 · 点压力表喷蒸汽 · 点警示灯';
     document.body.appendChild(hint);
 
-    // —— 阀门互动：上下拖动旋转 + 凸出/缩回，两个手轮联动 ——
-    var valves=[document.getElementById('fValve'),document.getElementById('fValve2')];
-    var rot=0, lift=0.5, dragging=false, startY=0, startRot=0, startLift=0.5, lastTick=0;
+    // —— 阀门互动：拖动/点拧旋转（绕盘面法线），并沿轴向缩回/伸出（转一下缩回，再转一下伸出）——
+    var valve=document.getElementById('fValve');
+    var rot=0, dragging=false, startY=0, startRot=0, lastTick=0;
     function applyValve(){
-      valves.forEach(function(v){
-        if(!v) return;
-        v.style.setProperty('--vr',rot+'deg');
-        v.style.setProperty('--tz',(30+lift*46)+'px');
-      });
+      // 旋转与轴向位移联动：每 90° 一个行程，0°=伸出 → 90°=缩回 → 180°=伸出 ……
+      var t=((rot/90)%2+2)%2;
+      var vx=(t<1?(1-t):(t-1))*26; // 26px 行程，缩回时轮盘贴近主管
+      valve.style.setProperty('--vr',rot+'deg');
+      valve.style.setProperty('--vx',vx.toFixed(1)+'px');
     }
     applyValve();
-    function bindValve(v){
-      if(!v) return;
-      v.addEventListener('pointerdown',function(e){
-        dragging=true; startY=e.clientY; startRot=rot; startLift=lift;
-        v.setPointerCapture(e.pointerId); v.classList.add('dragging');
-      });
-      v.addEventListener('pointermove',function(e){
-        if(!dragging) return;
-        var dy=startY-e.clientY;
-        rot=startRot+dy*1.5;
-        lift=Math.max(0,Math.min(1,startLift+dy/160)); applyValve();
-        var now=Date.now(); if(now-lastTick>70){ SFX.ratchet(dy>0); lastTick=now; }
-      });
-      function endDrag(e){
-        if(!dragging) return; dragging=false; v.classList.remove('dragging');
-        if(Math.abs(e.clientY-startY)<6){
-          rot+=90; lift=lift>0.5?0.18:0.86;
-          valves.forEach(function(x){ if(x) x.style.transition='transform .35s cubic-bezier(.3,.8,.3,1)'; });
-          applyValve(); SFX.valve(); swingGauge();
-          setTimeout(function(){ valves.forEach(function(x){ if(x) x.style.transition=''; }); },380);
-        }
+    valve.addEventListener('pointerdown',function(e){
+      dragging=true; startY=e.clientY; startRot=rot;
+      valve.setPointerCapture(e.pointerId); valve.classList.add('dragging');
+    });
+    valve.addEventListener('pointermove',function(e){
+      if(!dragging) return;
+      var dy=startY-e.clientY;
+      rot=startRot+dy*1.5; applyValve();
+      var now=Date.now(); if(now-lastTick>70){ SFX.ratchet(dy>0); lastTick=now; }
+    });
+    function endDrag(e){
+      if(!dragging) return; dragging=false; valve.classList.remove('dragging');
+      if(Math.abs(e.clientY-startY)<6){
+        rot+=90; applyValve();          // wheel 自带 .35s 过渡：边转边沿轴缩回/伸出
+        SFX.valve(); swingGauge();
       }
-      v.addEventListener('pointerup',endDrag); v.addEventListener('pointercancel',endDrag);
     }
-    valves.forEach(bindValve);
+    valve.addEventListener('pointerup',endDrag); valve.addEventListener('pointercancel',endDrag);
 
     // —— 压力表互动：指针摆动 + 喷蒸汽 ——
     var gauge=document.getElementById('fGauge'), needle=gauge.querySelector('.needle');
     function swingGauge(){
-      needle.style.transform='translateZ(19px) rotate('+(-52+Math.random()*100)+'deg)'; SFX.gauge();
-      setTimeout(function(){ needle.style.transform='translateZ(19px) rotate('+(-52+Math.random()*40)+'deg)'; },550);
+      needle.style.transform='rotate('+(-52+Math.random()*100)+'deg)'; SFX.gauge();
+      setTimeout(function(){ needle.style.transform='rotate('+(-52+Math.random()*40)+'deg)'; },550);
     }
     gauge.addEventListener('click',function(){
-      needle.style.transform='translateZ(19px) rotate(78deg)'; SFX.gauge(); SFX.steam();
+      needle.style.transform='rotate(78deg)'; SFX.gauge(); SFX.steam();
       var steam=document.createElement('div'); steam.className='steam';
       for(var i=0;i<18;i++){
         var p=document.createElement('i'), ang=(-95+Math.random()*70)*Math.PI/180, dist=50+Math.random()*90;
@@ -221,7 +212,7 @@
       }
       gauge.appendChild(steam);
       setTimeout(function(){ steam.remove(); },1500);
-      setTimeout(function(){ needle.style.transform='translateZ(19px) rotate('+(-52+Math.random()*30)+'deg)'; },700);
+      setTimeout(function(){ needle.style.transform='rotate('+(-52+Math.random()*30)+'deg)'; },700);
     });
 
     // —— 警示灯：间歇双闪，点击切换开关 ——
@@ -246,13 +237,13 @@
     });
   }
 
-  // 视差：轻微左右摆动，展示圆柱侧面厚度；圆面始终竖直，不俯仰
+  // 视差：轻微左右摆动展示立体厚度；圆面始终竖直，不俯仰
   function parallax(){
-    if(window.matchMedia('(max-width:700px)').matches) return;
+    if(window.matchMedia('(max-width:1340px)').matches) return;
     document.addEventListener('mousemove',function(e){
       var rig=document.getElementById('fRig'); if(!rig) return;
       var dx=(e.clientX/window.innerWidth-0.5);
-      rig.style.transform='rotateY('+(dx*6)+'deg)';
+      rig.style.transform='rotateY('+(dx*5)+'deg)';
     });
   }
 
