@@ -45,9 +45,28 @@ function renderDebug() {
     '卡牌：' + (typeof CARDS !== 'undefined' ? CARDS.length + ' 张' : '加载中') + '\n' +
     '部署方式：GitHub Pages 纯静态';
 }
+let rtBound = false;
+function initRtSettings() {
+  const s = window.getRtStyle();
+  const map = { rtSize: 'size', rtWeight: 'weight', rtCodeWeight: 'codeWeight', rtCodeSize: 'codeSize' };
+  Object.keys(map).forEach(id => { document.getElementById(id).value = String(s[map[id]]); });
+  const preview = () => {
+    document.getElementById('rtPreview').innerHTML = window.richText(
+      '&#60;bold&#62;部署：&#60;/&#62;对敌方总部造成 2 点伤害。\n词条 `bug` 与 **闪击** 同样会加粗。');
+  };
+  preview();
+  if (rtBound) return;
+  rtBound = true;
+  Object.keys(map).forEach(id => document.getElementById(id).addEventListener('change', () => {
+    const v = document.getElementById(id).value;
+    const p = {}; p[map[id]] = id === 'rtCodeSize' ? parseFloat(v) : parseInt(v, 10);
+    window.setRtStyle(p); preview();
+    document.getElementById('rtMsg').textContent = '排版已更新，全站即时生效';
+  }));
+}
 function enterAdmin() {
   show('adminView');
-  renderUsers(); renderDebug();
+  renderUsers(); renderDebug(); initRtSettings();
   document.getElementById('apiKeyInput').value = localStorage.getItem('sf_key') || '';
 }
 

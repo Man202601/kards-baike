@@ -3,8 +3,8 @@ const MODEL = 'deepseek-ai/DeepSeek-V4-Flash';
 const DEFAULT_KEY = 'pk-gtzekvwoarjaihsnaenbnhrfoysiwjwqkzhjhjyqasbvycxt';
 let KB = [], CARDS = [], busy = false;
 
-fetch('knowledge.json').then(r => r.json()).then(d => { KB = d; }).catch(() => {});
-fetch('cards.json').then(r => r.json()).then(d => { CARDS = d; }).catch(() => {});
+fetch('knowledge.json?v=2').then(r => r.json()).then(d => { KB = d; }).catch(() => {});
+fetch('cards.json?v=2').then(r => r.json()).then(d => { CARDS = d; }).catch(() => {});
 
 window.getApiKey = function () { return localStorage.getItem('sf_key') || DEFAULT_KEY; };
 
@@ -30,16 +30,16 @@ function retrieve(q, n = 14) {
     if (s > 0) pairs.push([s, k]);
   }
   pairs.sort((a, b) => b[0] - a[0]);
-  const out = pairs.slice(0, n).map(p => `【${p[1].title}】${p[1].text.slice(0, 900)}`);
+  const out = pairs.slice(0, n).map(p => `【${p[1].title}】${window.richPlain(p[1].text.slice(0, 900))}`);
   const hits = CARDS.filter(c => q.length > 1 && (c.name.includes(q) || c.desc.includes(q) || c.en.toLowerCase().includes(q.toLowerCase()))).slice(0, 8);
-  for (const c of hits) out.push(`【卡牌·${c.name}】阵营:${c.faction} 类型:${c.type} 费用:${c.cost} 攻防:${c.attack}/${c.defense} 效果:${c.desc}`);
+  for (const c of hits) out.push(`【卡牌·${c.name}】阵营:${c.faction} 类型:${c.type} 费用:${c.cost} 攻防:${c.attack}/${c.defense} 效果:${window.richPlain(c.desc)}`);
   return out.join('\n\n');
 }
 
 function addMsg(text, who) {
   const d = document.createElement('div');
   d.className = 'msg ' + who;
-  d.textContent = text;
+  d.innerHTML = window.richText(text);
   document.getElementById('msgs').appendChild(d);
   document.getElementById('msgs').scrollTop = 1e9;
   return d;
@@ -92,11 +92,11 @@ async function ask() {
     const d = await r.json();
     let ans = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
     if (!ans) ans = '调用失败：' + JSON.stringify(d).slice(0, 300);
-    wait.textContent = ans;
+    wait.innerHTML = window.richText(ans);
     if (ans.includes('⚠️')) wait.classList.add('unverified');
     else if (ans.includes('来源：Kards Wiki 资料库')) wait.classList.add('verified');
   } catch (e) {
-    wait.textContent = 'AI 调用失败，已改用本地知识库检索：\n\n' + local;
+    wait.innerHTML = window.richText('AI 调用失败，已改用本地知识库检索：\n\n' + local);
   }
   busy = false;
 }

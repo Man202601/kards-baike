@@ -85,9 +85,43 @@ input:focus,select:focus{border-color:#7a8f6d}
 .info{flex:1;min-width:260px}
 .info h2{margin:0 0 4px;font-size:22px}
 .info .en{color:#888;font-size:13px;margin-bottom:14px}
-.info .row{padding:7px 0;border-bottom:1px solid #eee;font-size:14px;line-height:1.6}
+.info .row{padding:7px 0;border-bottom:1px solid #eee;font-size:var(--rt-size,15px);line-height:1.6}
 .info .row b{display:inline-block;width:78px;color:#777;font-weight:500}
 .postbody{font-size:14px;line-height:1.9;white-space:pre-wrap;margin-top:8px}
+
+/* ===== 富文本排版（解码 <bold> / wikitext / Markdown 后生效） =====
+   四个变量可在「管理员模式 → 排版设置」里调整，实现加粗 / 加大 */
+:root{
+  --rt-size:15px;        /* 正文字号 */
+  --rt-weight:700;       /* 加粗字重 */
+  --rt-code-weight:700;  /* 代码形式文字字重 */
+  --rt-code-size:1.04em; /* 代码形式文字相对字号 */
+}
+.rt-text{font-size:var(--rt-size);line-height:1.85;white-space:normal;word-break:break-word;color:#26241f}
+.rt-text .rt-p{margin:0 0 10px}
+.rt-text .rt-p:last-child{margin-bottom:0}
+.rt-b,.rt-text .rt-b{font-weight:var(--rt-weight);font-size:1.08em;color:#1c2b14;letter-spacing:.2px}
+.rt-i,.rt-text .rt-i{font-style:italic;color:#555}
+.rt-c,.rt-text .rt-c{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"PingFang SC",monospace;
+  font-weight:var(--rt-code-weight);font-size:var(--rt-code-size);background:#eee7d8;
+  border:1px solid #ddd0b8;border-radius:4px;padding:1px 5px;color:#6d3b12}
+.rt-a,.rt-text .rt-a{color:#3B6D11;text-decoration:underline;text-underline-offset:2px}
+.rt-h,.rt-text .rt-h{font-size:1.18em;font-weight:var(--rt-weight);margin:16px 0 8px;
+  border-left:4px solid #6b8a55;padding-left:10px;line-height:1.5}
+.rt-table,.rt-text .rt-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.94em;
+  background:#fff;border:1px solid #ded8ca}
+.rt-table caption{text-align:left;font-weight:var(--rt-weight);font-size:1.06em;padding:8px 10px;
+  background:#f0eee6;border-bottom:1px solid #ded8ca}
+.rt-table th,.rt-table td{border:1px solid #e5e0d4;padding:7px 10px;text-align:left;vertical-align:top;line-height:1.6}
+.rt-table th{font-weight:var(--rt-weight);background:#faf9f5}
+.rt-table tr:nth-child(even) td{background:#fcfbf7}
+#msgs .msg .rt-text{margin:-2px 0}
+#msgs .msg .rt-table{margin:8px 0}
+.info .row .rt-text{display:inline}
+.info .row .rt-p{display:inline;margin:0}
+.rt-setting{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:13px;color:#555}
+.rt-setting label{min-width:96px;color:#666;font-size:12px}
+.rt-preview{margin-top:12px;padding:12px;background:#faf9f5;border:1px solid #e5e0d4;border-radius:8px}
 
 .admin-wrap{margin:26px auto}
 .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}

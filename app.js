@@ -5,8 +5,8 @@ const kw=s=>String(s||'').split(/[;,，]/).map(x=>tr('Keywords',x.trim())).filte
 const PER=24;
 let cards=[],list=[],page=1,feed=[],feedCat='';
 
-fetch('cards.json').then(r=>r.json()).then(d=>{cards=d;initFilters();apply();});
-fetch('feed.json').then(r=>r.json()).then(d=>{feed=d;initFeed();});
+fetch('cards.json?v=2').then(r=>r.json()).then(d=>{cards=d;initFilters();apply();});
+fetch('feed.json?v=2').then(r=>r.json()).then(d=>{feed=d;initFeed();});
 
 function initFilters(){
   const fill=(id,field)=>{
@@ -54,7 +54,7 @@ function render(){
   document.getElementById('nextPage').disabled=page>=maxPage();
 }
 function openCard(c){
-  const row=(k,v)=>v?`<div class="row"><b>${k}</b>${esc(v)}</div>`:'';
+  const row=(k,v)=>v?`<div class="row"><b>${k}</b>${window.richInline(v)}</div>`:'';
   document.getElementById('detail').innerHTML=`<div class="detail"><img src="${esc(c.img)}"><div class="info"><h2>${esc(c.name)}</h2><div class="en">${esc(c.en)}</div>
   ${row('阵营',tr('Faction',c.faction))}${row('类型',[tr('CardType',c.type),tr('UnitType',c.unit)].filter(Boolean).join(' / '))}
   ${row('稀有度',tr('Rarity',c.rarity))}${row('套装',tr('CardSet',c.set))}
@@ -74,10 +74,10 @@ function initFeed(){
 }
 function renderFeed(){
   const arr=feed.filter(f=>feedCat==='全部'||!feedCat||f.cat===feedCat);
-  document.getElementById('feed').innerHTML=arr.map(f=>`<div class="post" data-id="${f.id}"><img class="cover" loading="lazy" src="${esc(f.img)}"><div class="pbody"><span class="tag">${esc(f.cat)}</span><h3>${esc(f.title)}</h3><p>${esc(f.summary)}</p><div class="src">${esc(f.source)}</div></div></div>`).join('');
+  document.getElementById('feed').innerHTML=arr.map(f=>`<div class="post" data-id="${f.id}"><img class="cover" loading="lazy" src="${esc(f.img)}"><div class="pbody"><span class="tag">${esc(f.cat)}</span><h3>${esc(f.title)}</h3><p>${esc(window.richPlain(f.summary))}</p><div class="src">${esc(f.source)}</div></div></div>`).join('');
   document.querySelectorAll('.post').forEach(el=>el.onclick=()=>{
     const f=feed.find(x=>x.id==+el.dataset.id);
-    document.getElementById('detail').innerHTML=`<div class="info"><h2>${esc(f.title)}</h2><div class="en">${esc(f.cat)} · ${esc(f.source)}</div><div class="postbody">${esc(f.body)}</div></div>`;
+    document.getElementById('detail').innerHTML=`<div class="info"><h2>${esc(f.title)}</h2><div class="en">${esc(f.cat)} · ${esc(f.source)}</div><div class="postbody">${window.richText(f.body)}</div></div>`;
     document.getElementById('modal').hidden=false;
   });
 }
