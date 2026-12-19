@@ -1,4 +1,5 @@
 let ACC = { adminPassword: '', users: [] };
+let accReady = false;
 
 function loadAcc() {
   return fetch('accounts.json').then(r => r.json()).then(base => {
@@ -6,8 +7,9 @@ function loadAcc() {
     const users = override ? JSON.parse(override) : base.users;
     const adminPassword = localStorage.getItem('kards_admin_pass') || base.adminPassword;
     ACC = { users, adminPassword };
+    accReady = true;
     return ACC;
-  }).catch(() => { ACC = { adminPassword: '', users: [] }; });
+  }).catch(() => { ACC = { adminPassword: '', users: [] }; accReady = true; });
 }
 function saveUsers() { localStorage.setItem('kards_accounts', JSON.stringify(ACC.users)); }
 function session() { try { return JSON.parse(sessionStorage.getItem('kards_session') || 'null'); } catch (e) { return null; } }
@@ -58,6 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('loginBtn').onclick = () => {
+    if (!accReady) { document.getElementById('loginMsg').textContent = '正在加载账号库，请稍候再点一次'; return; }
     const u = document.getElementById('loginUser').value.trim();
     const p = document.getElementById('loginPass').value;
     const hit = ACC.users.find(x => x.username === u && x.password === p);
@@ -71,6 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('adminEntry').onclick = () => { document.getElementById('adminGate').hidden = false; document.getElementById('adminPass').focus(); };
   document.getElementById('adminCancel').onclick = () => { document.getElementById('adminGate').hidden = true; document.getElementById('adminGateMsg').textContent = ''; };
   document.getElementById('adminGo').onclick = () => {
+    if (!accReady) { document.getElementById('adminGateMsg').textContent = '正在加载账号库，请稍候再点一次'; return; }
     if (document.getElementById('adminPass').value === ACC.adminPassword) {
       const s = { type: 'admin', username: 'admin' };
       setSession(s); document.getElementById('adminGate').hidden = true; enterAdmin();
