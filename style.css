@@ -37,73 +37,64 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:radial-gradient(ellipse 82% 68% at 50% 40%,rgba(255,255,255,.05) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.30) 78%,rgba(0,0,0,.62) 100%)}
 body.modal-open{overflow:hidden}
 
-/* ===== 舰队 HQ：两侧成组管道系统（真实还原 · 装置竖直正对玩家） ===== */
-.fleet-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.rig{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .25s ease-out}
+/* ===== 舰队 HQ：两侧成组管道系统（真 3D 圆柱面片 · 圆面竖直正对玩家） ===== */
+.fleet-scene{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;perspective:1100px;perspective-origin:50% 46%}
+.rig{position:absolute;inset:0;transform-style:preserve-3d;transform:none;transition:transform .3s ease-out}
 .seg{position:absolute;left:50%;top:50%;display:block}
 /* 红色警示灯氛围：整片管道区泛红（左淡右浓） */
 .fleet-glow{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(ellipse 30% 58% at 90% 48%,rgba(255,48,38,.28) 0%,rgba(255,48,38,.10) 42%,rgba(255,48,38,0) 74%),
              radial-gradient(ellipse 22% 46% at 9% 52%,rgba(255,48,38,.12) 0%,rgba(255,48,38,0) 72%)}
-/* 管道：线性渐变模拟圆柱高光，全部竖直正对玩家 */
-.pipe{position:absolute;pointer-events:none;border-radius:2px}
-.pipe.v{background:linear-gradient(90deg,#141615 0%,#4a4e4b 12%,#929692 33%,#b9bdb7 47%,#6e726e 63%,#313431 83%,#121413 100%);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),5px 0 14px rgba(0,0,0,.5)}
-.pipe.h{background:linear-gradient(180deg,#141615 0%,#4a4e4b 12%,#929692 33%,#b9bdb7 47%,#6e726e 63%,#313431 83%,#121413 100%);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 5px 14px rgba(0,0,0,.5)}
-.pipe.rust{background:linear-gradient(90deg,#2f100d,#7a2b22 20%,#a84434 44%,#6d251d 66%,#2c0f0c);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 5px 14px rgba(0,0,0,.5)}
-/* 弯头球与法兰接头 */
-.elbow{position:absolute;border-radius:50%;pointer-events:none;
+/* 3D 圆柱容器：面片由 JS 拼成 */
+.pipe3{position:absolute;transform-style:preserve-3d;pointer-events:none}
+.pipe3.h{transform:rotateZ(90deg)}
+/* 弯头球 */
+.elbow{position:absolute;border-radius:50%;pointer-events:none;transform-style:preserve-3d;
   background:radial-gradient(circle at 34% 28%,#a4a8a3,#4a4d4a 52%,#161817 86%);
   box-shadow:inset 0 2px 5px rgba(255,255,255,.22),0 5px 12px rgba(0,0,0,.65)}
-.flange{position:absolute;pointer-events:none;border-radius:2px;
-  background:linear-gradient(180deg,#1e201f,#6a6e6a 28%,#9a9e98 50%,#4a4d4a 72%,#1a1c1b);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.55)}
-.flange.v{background:linear-gradient(90deg,#1e201f,#6a6e6a 28%,#9a9e98 50%,#4a4d4a 72%,#1a1c1b)}
 /* 弹簧线缆装置 */
-.spring{position:absolute;pointer-events:none}
+.spring{position:absolute;pointer-events:none;transform-style:preserve-3d}
 .spring i{position:absolute;left:0;border-radius:50%;border:3px solid #b6a37e;border-bottom-color:#4e4636;box-shadow:0 1px 2px rgba(0,0,0,.5)}
-/* 黑色设备箱 */
-.eqbox{position:absolute;pointer-events:none;border:1px solid #121413;border-radius:3px;
+/* 黑色设备箱（3D 盒感） */
+.eqbox{position:absolute;pointer-events:none;transform-style:preserve-3d;
+  border:1px solid #121413;border-radius:3px;
   background:linear-gradient(180deg,#4a4d4b,#2a2d2b 46%,#191b1a);box-shadow:0 5px 12px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.15)}
 .eqbox i{display:block;height:3px;margin:7px 7px 0;border-radius:2px;background:#7c807c}
 /* 装置容器 */
-.fleet-device{position:absolute;pointer-events:auto}
-/* 红色手轮阀门：竖直正对玩家，圆盘+辐条+毂，带侧壁厚度 */
-.valve{position:relative;width:76px;height:76px;border:none;background:none;padding:0;cursor:grab;transform-style:preserve-3d;
-  transform:translateZ(var(--tz,26px)) rotate(var(--vr,0deg)) scale(var(--sc,1));transition:transform .12s}
+.fleet-device{position:absolute;pointer-events:auto;transform-style:preserve-3d}
+/* 红色手轮阀门：圆面竖直正对玩家，轮体为 3D 圆柱侧壁 */
+.valve{position:relative;width:80px;height:80px;border:none;background:none;padding:0;cursor:grab;transform-style:preserve-3d;
+  transform:translateZ(var(--tz,30px)) rotate(var(--vr,0deg)) scale(var(--sc,1));transition:transform .12s}
 .valve.dragging{cursor:grabbing;transition:none}
-.valve .wheel-ring{position:absolute;inset:2px;border-radius:50%;border:9px solid var(--valve);
+.valve .wheel-body{position:absolute;left:0;top:0;width:80px;height:80px;transform-style:preserve-3d}
+.valve .wheel-ring{position:absolute;inset:6px;border-radius:50%;border:9px solid var(--valve);transform:translateZ(10px);
   box-shadow:inset 0 0 0 2px rgba(0,0,0,.45),0 0 0 2px #5d2420,0 6px 12px rgba(0,0,0,.6)}
-.valve .spoke{position:absolute;left:50%;top:50%;width:52px;height:3px;margin:-1.5px 0 0 -26px;border-radius:3px;
+.valve .spoke{position:absolute;left:50%;top:50%;width:54px;height:4px;margin:-2px 0 0 -27px;border-radius:3px;transform-style:preserve-3d;
   background:linear-gradient(90deg,#571f1a,var(--valve) 42%,#c25446 60%,#571f1a);box-shadow:0 2px 4px rgba(0,0,0,.5)}
-.valve .hub{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;
+.valve .hub{position:absolute;left:50%;top:50%;width:19px;height:19px;margin:-9.5px;border-radius:50%;transform:translateZ(14px);
   background:radial-gradient(circle at 35% 28%,#e8c67c,#9a7734 55%,#4a3718);box-shadow:0 3px 6px rgba(0,0,0,.7),0 0 0 3px #3a2b12}
-.valve .stem{position:absolute;left:-16px;top:34px;width:20px;height:8px;
+.valve .stem{position:absolute;left:-18px;top:36px;width:22px;height:8px;transform:translateZ(2px);
   background:linear-gradient(90deg,#1c1e1d,#5c605d 30%,#828682 48%,#3a3d3b 68%,#171918 100%)}
-/* 压力表：竖直正对玩家，壳体有圆柱厚度 */
-.gauge{position:relative;width:96px;height:96px;border:none;background:none;padding:0;cursor:pointer;transform-style:preserve-3d;transform:translateZ(26px)}
-.gauge:hover{transform:translateZ(32px)}
-.gauge .shell{position:absolute;inset:0;border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#8a8e8a,#3a3d3b 52%,#141615 88%);
-  box-shadow:0 6px 14px rgba(0,0,0,.7),inset 0 0 0 2px rgba(0,0,0,.5)}
-.gauge .dial{position:absolute;inset:7px;border-radius:50%;background:#ddd6c4;
+/* 压力表：竖直圆盘正对玩家，壳体为 3D 圆柱侧壁 */
+.gauge{position:relative;width:104px;height:104px;border:none;background:none;padding:0;cursor:pointer;transform-style:preserve-3d;transform:translateZ(30px)}
+.gauge:hover{transform:translateZ(38px)}
+.gauge .case{position:absolute;left:0;top:0;width:104px;height:104px;transform-style:preserve-3d}
+.gauge .dial{position:absolute;inset:10px;border-radius:50%;transform:translateZ(14px);background:#ddd6c4;
   background-image:repeating-conic-gradient(from 220deg,#333 0 1deg,transparent 1deg 18deg);
   box-shadow:inset 0 0 12px rgba(0,0,0,.5),0 0 0 2px #0f1110}
 .gauge .dial::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#e7e0ce;box-shadow:inset 0 2px 5px rgba(0,0,0,.25)}
-.gauge .glass{position:absolute;inset:7px;border-radius:50%;pointer-events:none;
+.gauge .glass{position:absolute;inset:10px;border-radius:50%;pointer-events:none;transform:translateZ(15px);
   background:linear-gradient(125deg,rgba(255,255,255,.4),rgba(255,255,255,0) 40%,rgba(255,255,255,.08) 70%,transparent)}
-.gauge .needle{position:absolute;left:50%;top:50%;width:4px;height:32px;margin:-32px 0 0 -2px;
+.gauge .needle{position:absolute;left:50%;top:50%;width:4px;height:34px;margin:-34px 0 0 -2px;transform-style:preserve-3d;
   background:#a8322a;border-radius:2px;transform-origin:50% 100%;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-.gauge .pin{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;background:#3a3d3b}
+.gauge .pin{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px;border-radius:50%;transform:translateZ(17px);background:#3a3d3b}
 /* 警示灯：管道下方裸灯泡，间歇双闪 */
-.beacon{position:absolute;pointer-events:auto;cursor:pointer}
+.beacon{position:absolute;pointer-events:auto;cursor:pointer;transform-style:preserve-3d}
 .beacon .bulb{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;
   background:radial-gradient(circle at 38% 32%,#4a1915,#260b09 72%);box-shadow:inset 0 2px 5px rgba(0,0,0,.8);transition:background .07s,box-shadow .07s}
 .beacon.lit .bulb{background:radial-gradient(circle at 42% 36%,#ffe6c0,#ff5a44 46%,#a8201a);box-shadow:0 0 16px 6px rgba(255,90,68,.75),0 0 42px 14px rgba(255,70,50,.35)}
 /* 蒸汽 */
-.steam{position:absolute;left:50%;top:50%;pointer-events:none;z-index:9;width:0;height:0}
+.steam{position:absolute;left:50%;top:50%;pointer-events:none;z-index:9;width:0;height:0;transform-style:preserve-3d}
 .steam i{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(245,245,240,.85),rgba(220,222,216,.45) 55%,rgba(220,222,216,0) 72%);
   filter:blur(3px);opacity:0;animation:puff var(--dur,.9s) cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes puff{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}18%{opacity:.95}
