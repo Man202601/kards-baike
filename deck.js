@@ -3,7 +3,7 @@
  * 可用卡池 = 主阵营 + 盟军阵营（主要国任选其一）+ 中立。
  * 卡组保存在 localStorage（kards_decks_v1），支持导入导出代码（KARDS1.<base64>）。 */
 
-const PER=30;
+const PER=24;
 const DECKS_KEY='kards_decks_v1';
 let pool=[],plist=[],ppage=1;
 let deck={id:null,name:'我的新卡组',main:'Germany',ally:'',cards:{}};   // cards: id->count
@@ -68,29 +68,30 @@ function renderPool(){
   if(!pool.length){box.innerHTML='<div class="pool-loading">没有符合筛选的卡牌。</div>';}
   else box.innerHTML=arr.map(c=>{
     const n=deck.cards[c.id]||0;
-    return `<div class="pool-row${n?' in-deck':''}" data-id="${esc(c.id)}">
-      <b class="pcost">${esc(c.cost||'0')}</b>
-      <span class="pname" title="${esc(c.name)}">${esc(c.name)}</span>
-      <span class="pmeta">${esc(tr('Faction',c.faction))} · ${esc(tr('CardType',c.type))}${tr('UnitType',c.unit)?' · '+esc(tr('UnitType',c.unit)):''}</span>
-      <span class="pindeck">${n?'×'+n:''}</span>
+    return `<div class="pcard${n?' in-deck':''}" data-id="${esc(c.id)}" title="点击加入卡组">
+      <img loading="lazy" src="${esc(c.img)}" alt="${esc(c.name)}">
+      <b class="pc-cost" title="指挥点">${esc(c.cost||'0')}</b>
+      <span class="pc-badge">${n?'×'+n:''}</span>
       <button class="pinfo" data-info="${esc(c.id)}" title="查看详情">ⓘ</button>
+      <b class="pc-name" title="${esc(c.name)}">${esc(c.name)}</b>
+      <span class="pc-meta">${esc(tr('Faction',c.faction))} · ${esc(tr('CardType',c.type))}</span>
     </div>`;
   }).join('');
   $('dpage').textContent=`第 ${ppage} / ${mp} 页`;
   $('dprev').disabled=ppage<=1;
   $('dnext').disabled=ppage>=mp;
-  box.querySelectorAll('.pool-row').forEach(r=>r.onclick=e=>{
+  box.querySelectorAll('.pcard').forEach(el=>el.onclick=e=>{
     if(e.target.classList.contains('pinfo'))return;
-    addCard(r.dataset.id);
+    addCard(el.dataset.id);
   });
   box.querySelectorAll('.pinfo').forEach(b=>b.onclick=()=>openCardDetail(byId[b.dataset.info]));
 }
 function renderPoolRow(id){
-  const row=$('deckPool').querySelector(`.pool-row[data-id="${CSS.escape(id)}"]`);
-  if(!row)return;
+  const el=$('deckPool').querySelector(`.pcard[data-id="${CSS.escape(id)}"]`);
+  if(!el)return;
   const n=deck.cards[id]||0;
-  row.classList.toggle('in-deck',n>0);
-  row.querySelector('.pindeck').textContent=n?'×'+n:'';
+  el.classList.toggle('in-deck',n>0);
+  el.querySelector('.pc-badge').textContent=n?'×'+n:'';
 }
 
 /* ---------- 卡组面板渲染 ---------- */
@@ -109,17 +110,19 @@ function renderDeck(){
     .sort((a,b)=>(COST(a.cost)-COST(b.cost))||a.name.localeCompare(b.name,'zh'));
   $('dcards').innerHTML=ids.length?ids.map(c=>`
     <div class="dk-row" data-id="${esc(c.id)}">
+      <img class="dk-thumb" loading="lazy" src="${esc(c.img)}" alt="" title="查看详情">
       <b class="pcost">${esc(c.cost||'0')}</b>
       <span class="pname" title="${esc(c.name)}">${esc(c.name)}</span>
       <span class="pmeta">${esc(tr('Faction',c.faction))} · ${esc(tr('CardType',c.type))}</span>
       <span class="dk-ctrl"><button class="minus" title="减一张">−</button><b>×${deck.cards[c.id]}</b><button class="plus" title="加一张">＋</button></span>
-    </div>`).join(''):'<div class="pool-loading">还没有卡牌，点击左侧列表加卡。</div>';
+    </div>`).join(''):'<div class="pool-loading">还没有卡牌，点击左侧卡牌加入。</div>';
   $('dsum').textContent=ids.length?`（${ids.length} 种）`:'';
   $('dcards').querySelectorAll('.dk-row').forEach(r=>{
     const id=r.dataset.id;
     r.querySelector('.plus').onclick=()=>addCard(id);
     r.querySelector('.minus').onclick=()=>removeCard(id);
     r.querySelector('.pname').onclick=()=>openCardDetail(byId[id]);
+    r.querySelector('.dk-thumb').onclick=()=>openCardDetail(byId[id]);
   });
 
   /* 费用曲线 */
@@ -138,10 +141,10 @@ function renderDeck(){
   renderPoolCountInDeck();
 }
 function renderPoolCountInDeck(){
-  $('deckPool').querySelectorAll('.pool-row').forEach(r=>{
-    const n=deck.cards[r.dataset.id]||0;
-    r.classList.toggle('in-deck',n>0);
-    r.querySelector('.pindeck').textContent=n?'×'+n:'';
+  $('deckPool').querySelectorAll('.pcard').forEach(el=>{
+    const n=deck.cards[el.dataset.id]||0;
+    el.classList.toggle('in-deck',n>0);
+    el.querySelector('.pc-badge').textContent=n?'×'+n:'';
   });
 }
 
