@@ -139,47 +139,72 @@
     var root=document.documentElement;
     if(window.innerWidth>=1340) root.style.setProperty('--fleet-corridor',contentW+'px');
     else root.style.removeProperty('--fleet-corridor');
-    var GBodyX=RX-28;                         // 右表球鼓腔体中心 x（串联在旁通竖管上）
+    var GBodyX=RX-40;                         // 右表球鼓腔体中心 x（串联在旁通竖管上，左移避免与主管穿模）
         var valveY=Math.round(H*0.40);
     var gaugeY=Math.round(H*0.42);
     var beaconY=Math.round(H*0.66);
     var flanges=[0.14,0.52,0.86].map(function(f){ return Math.round(H*f); });
 
-    // 平滑管体：整根一根 div，连续圆柱渐变 + 中央高光 + 环境投影，无分段无细缝
-    function pipeDiv(x,y,len,r,base,horiz){
+    // 平滑管体：整根一根 div，连续圆柱渐变 + 中央高光 + 环向焊缝 + 锈蚀/颗粒做旧 + 环境投影
+    var WELD='repeating-linear-gradient(0deg,transparent 0 238px,rgba(0,0,0,.30) 238px 240px,rgba(255,255,255,.14) 240px 241.5px,transparent 241.5px 262px)';
+    // 锈蚀斑（低频棕褐污渍）+ 细颗粒（高频噪点），multiply 叠加 → 金属做旧不塑料
+    var RUST='url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'240\' height=\'240\'%3E%3Cfilter id=\'r\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.045 0.09\' numOctaves=\'4\' seed=\'5\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix type=\'matrix\' values=\'0 0 0 0 0.30 0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0.85 0\'/%3E%3C/filter%3E%3Crect width=\'240\' height=\'240\' filter=\'url(%23r)\' opacity=\'0.85\'/%3E%3C/svg%3E")';
+    var GRAIN='url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'180\' height=\'180\'%3E%3Cfilter id=\'g\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.9\' numOctaves=\'2\' stitchTiles=\'stitch\'/%3E%3CfeColorMatrix type=\'saturate\' values=\'0\'/%3E%3C/filter%3E%3Crect width=\'180\' height=\'180\' filter=\'url(%23g)\' opacity=\'0.5\'/%3E%3C/svg%3E")';
+    function pipeDiv(x,y,len,r,base,horiz,weld){
       return '<div class="pipe3'+(horiz?' h':'')+'" style="left:'+x+'px;top:'+y+'px;width:'+(2*r)+'px;height:'+len+'px;'+
         'margin-left:'+(-r)+'px;margin-top:'+(-len/2)+'px;'+
-        'background:'+HILITE+','+cylBG(base,18)+';'+
+        'background:'+HILITE+','+RUST+','+GRAIN+','+(weld?WELD+',':'')+cylBG(base,18)+';'+
+        'background-blend-mode:normal,multiply,multiply,'+(weld?'normal,':'')+'normal;'+
         'box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 20px rgba(0,0,0,.38)"></div>';
     }
-    // 贯穿竖管：单根整长 div（平面渐变无 3D 面片，超长不丢画）
-    function VFull(x,r,base){ return pipeDiv(x,H/2,H+60,r,base,false); }
+    // 贯穿竖管：单根整长 div（平面渐变无 3D 面片，超长不丢画），带环向焊缝
+    function VFull(x,r,base){ return pipeDiv(x,H/2,H+60,r,base,false,true); }
     function Hp(x,y,len,r,base){ return pipeDiv(x,y,len,r,base,true); }
-    // 法兰：短粗环 + 6 颗螺栓 + 上下受光/背光沿 + 投影
+    // 法兰：真 3D 短粗套环（cylY 与主管同轴，非正对玩家的平面贴片）+ 6 颗沿圆周朝外的螺栓 + 上下端盖
     function flangeHTML(x,y){
-      var r=21;
-      var boltPos=[[22,26],[22,74],[50,14],[50,86],[78,26],[78,74]];
-      var bolts=boltPos.map(function(p){return 'radial-gradient(circle 2.4px at '+p[0]+'% '+p[1]+'%,#b8bcb6 0 45%,#3a3d3b 60%,transparent 66%)';}).join(',');
-      return '<div class="pipe3" style="left:'+x+'px;top:'+y+'px;width:'+(2*r+6)+'px;height:20px;margin-left:'+(-(r+3))+'px;margin-top:-10px;'+
-        'background:'+bolts+','+cylBG(140,18)+';border-radius:4px;'+
-        'box-shadow:inset 0 2px 2px rgba(255,255,255,.30),inset 0 -2px 3px rgba(0,0,0,.55),inset 2px 0 3px rgba(0,0,0,.35),inset -2px 0 3px rgba(0,0,0,.35),0 3px 9px rgba(0,0,0,.5)"></div>';
+      var s='<div class="pipe3" style="left:'+x+'px;top:'+y+'px">';
+      s+=cylY(21,20,28,140,'both');
+      for(var i=0;i<6;i++){
+        var a=15+i*60; // 错开 15°，避免螺栓正好压在明暗交界
+        s+='<i class="seg flange-bolt" style="transform:rotateY('+a+'deg) translateZ(22px)"></i>';
+      }
+      return s+'</div>';
     }
     function El(x,y,d){ return '<div class="elbow" style="left:'+(x-d/2)+'px;top:'+(y-d/2)+'px;width:'+d+'px;height:'+d+'px"></div>'; }
+    // 折弯管路：竖直段 + 向外折弯（Z 形 jog，球弯头连接）。只向屏幕外侧弯，内容走廊不被侵入
+    function vRun(x,y0,y1,r,base){ return pipeDiv(x,(y0+y1)/2,(y1-y0),r,base,false,true); }
+    function jog(x0,x1,y,r,base){
+      var d=2*r+6;
+      return El(x0,y,d)+Hp((x0+x1)/2,y,Math.abs(x1-x0)+4,r,base)+El(x1,y,d);
+    }
+    function sidePipe(x,dir){
+      var out=40*dir, s='';
+      var yA=Math.round(H*0.18), yB=Math.round(H*0.30), yC=Math.round(H*0.62), yD=Math.round(H*0.78);
+      s+=vRun(x,-30,yA+8,17,150);
+      s+=jog(x,x+out,yA,17,150);
+      s+=vRun(x+out,yA-8,yB+8,17,150);
+      s+=jog(x+out,x,yB,17,150);
+      s+=vRun(x,yB-8,yC+8,17,150);
+      s+=jog(x,x+out,yC,17,150);
+      s+=vRun(x+out,yC-8,yD+8,17,150);
+      s+=jog(x+out,x,yD,17,150);
+      s+=vRun(x,yD-8,H+30,17,150);
+      return s;
+    }
 
     scene=document.createElement('div'); scene.className='fleet-scene';
     var html='<div class="rig" id="fRig"><div class="fleet-glow"></div>';
 
-    /* ===== 左侧：贯穿竖管 + 顶部球弯头 + 法兰 + 手轮 + K/0 仪表 ===== */
-    html+=VFull(LX,17,150);
+    /* ===== 左侧：折弯竖管 + 顶部球弯头 + 法兰 + 手轮 ===== */
+    html+=sidePipe(LX,-1);
     html+=El(LX,Math.round(H*0.07),54);
-    flanges.forEach(function(y){ html+=flangeHTML(LX,y); });
+    flanges.forEach(function(y){ html+=flangeHTML(LX,y); }); // 三处法兰均在未折弯的基线竖段上
     html+=Hp(LX+28,valveY,36,6,120);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
     html+='<div class="fleet-device" style="left:'+(LX-14)+'px;top:'+(valveY-52)+'px">'+
             '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button></div>';
-    html+='<div class="gaugebox" style="left:'+(LX-26)+'px;top:'+Math.round(H*0.72)+'px;width:46px;height:44px;font-size:20px">K<span style="font-size:12px;opacity:.8">/0</span></div>';
 
-    /* ===== 右侧：贯穿竖管 + 法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
-    html+=VFull(RX,17,150);
+    /* ===== 右侧：折弯竖管 + 法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
+    html+=sidePipe(RX,1);
     flanges.forEach(function(y){ html+=flangeHTML(RX,y); });
     // 旁通管：主管→上横管→弯头→上竖管→表体→下竖管→弯头→下横管→主管
     html+=pipeDiv(GBodyX,gaugeY-78,60,12,140,false);
@@ -188,13 +213,15 @@
     html+=pipeDiv(GBodyX,gaugeY+72,52,12,140,false);
     html+=El(GBodyX,gaugeY+98,40);
     html+=Hp((GBodyX+RX)/2,gaugeY+98,Math.abs(RX-GBodyX)+24,12,140);
-    // 球鼓压力表：腔体向右后方鼓起，表盘组 head 整体 rotateY 侧立
-    html+='<div class="fleet-device" style="left:'+(GBodyX-70)+'px;top:'+(gaugeY-56)+'px">'+
+    // 球鼓压力表：腔体向右后方鼓起，表盘组 head 整体 rotateY 侧立；
+    // 整体 translateZ(46px) 置于所有管体前方，连接竖管从表背接入 → 球鼓与主管不再同深度穿模
+    html+='<div class="fleet-device" style="left:'+(GBodyX-70)+'px;top:'+(gaugeY-56)+'px;transform:translateZ(46px)">'+
             '<button class="gauge" id="fGauge" title="点击喷出蒸汽" aria-label="压力表，点击喷出蒸汽">'+
               '<span class="body"></span>'+
               '<span class="head"><span class="dial"></span><span class="needle" style="transform:rotate(-30deg)"></span><span class="pin"></span></span>'+
             '</button></div>';
-    html+='<div class="beacon" id="fBeacon" style="left:'+(RX-6)+'px;top:'+beaconY+'px" title="警示灯"><span class="bulb"></span></div>';
+    // 警示灯：藏在折弯段主管后方（translateZ 负值），纯装饰双闪，玩家点击不到
+    html+='<div class="beacon" id="fBeacon" style="left:'+(RX+38)+'px;top:'+beaconY+'px;transform:translateZ(-42px)"><span class="bulb"></span></div>';
 
     html+='</div>';
     scene.innerHTML=html;
@@ -203,9 +230,9 @@
     var btn=document.createElement('button');
     btn.className='sound-toggle'; btn.id='fSound'; btn.title='开启/关闭音效'; btn.textContent='♪';
     document.body.appendChild(btn);
-    var hint=document.createElement('div');
-    hint.className='fleet-hint'; hint.textContent='舰队总部 · 拖动红色手轮 · 点压力表喷蒸汽 · 点警示灯';
-    document.body.appendChild(hint);
+    // 场景淡入：重建时也有柔和的 3D 过渡
+    scene.style.opacity='0';
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ scene.style.opacity='1'; }); });
 
     // —— 阀门互动：拖动/点拧旋转（绕盘面法线），并沿轴向缩回/伸出（转一下缩回，再转一下伸出）——
     var valve=document.getElementById('fValve');
@@ -261,21 +288,15 @@
       setTimeout(function(){ needle.style.transform='rotate('+(-52+Math.random()*30)+'deg)'; },700);
     });
 
-    // —— 警示灯：间歇双闪，点击切换开关 ——
-    var beacon=document.getElementById('fBeacon'), alarmOn=true;
+    // —— 警示灯：间歇双闪（纯装饰，藏于管后不可点击）——
+    var beacon=document.getElementById('fBeacon');
     function blinkCycle(){
-      if(!alarmOn) return;
-      beacon.classList.add('lit'); SFX.blink();
+      beacon.classList.add('lit');
       setTimeout(function(){ beacon.classList.remove('lit'); },150);
-      setTimeout(function(){ beacon.classList.add('lit'); SFX.blink(); },290);
+      setTimeout(function(){ beacon.classList.add('lit'); },290);
       setTimeout(function(){ beacon.classList.remove('lit'); },440);
     }
     blinkTimer=setInterval(blinkCycle,4200); blinkCycle();
-    beacon.addEventListener('click',function(){
-      alarmOn=!alarmOn;
-      if(!alarmOn) beacon.classList.remove('lit'); else blinkCycle();
-      SFX.click();
-    });
 
     btn.addEventListener('click',function(){
       soundOn=!soundOn; btn.textContent=soundOn?'♪':'×'; btn.style.opacity=soundOn?'1':'.6';

@@ -85,9 +85,25 @@
     });
   }
 
+  /* —— 入口卡 3D 悬浮倾斜（跟随鼠标，顺滑回弹）—— */
+  function bindTilt(){
+    if(window.matchMedia('(pointer:coarse)').matches)return;
+    document.querySelectorAll('.home-quick .mod-card,.home-cta').forEach(function(el){
+      el.addEventListener('pointermove',function(e){
+        var r=el.getBoundingClientRect();
+        var dx=(e.clientX-r.left)/r.width-.5, dy=(e.clientY-r.top)/r.height-.5;
+        el.classList.add('tilting'); el.style.transitionDelay='0ms';
+        el.style.transform='translateY(-5px) rotateY('+(dx*10).toFixed(2)+'deg) rotateX('+(-dy*8).toFixed(2)+'deg)';
+      });
+      el.addEventListener('pointerleave',function(){
+        el.classList.remove('tilting'); el.style.transform='';
+      });
+    });
+  }
+
   document.addEventListener('DOMContentLoaded',function(){
     if(document.body.dataset.page!=='index')return;
-    bindModal();
+    bindModal(); bindTilt();
     var u=document.getElementById('htUser');
     try{ var s=JSON.parse(sessionStorage.getItem('kards_session')||'null'); if(u&&s) u.textContent=s.type==='admin'?'管理员':'指挥官 '+s.username; }catch(e){}
     getCards().then(function(cards){
