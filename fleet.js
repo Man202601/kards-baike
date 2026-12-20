@@ -95,23 +95,25 @@
   var GRAIN='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%279%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23g)%27 opacity=%270.4%27/%3E%3C/svg%3E\')';
 
   // 轴沿 Y 的圆柱（竖管 / 横管经 rotateZ / 法兰短粗环）。cap=false 不画端盖（贯穿管两端伸出屏幕）
-  function cylY(r,len,n,base,cap,off,tex){
+  function cylY(r,len,n,base,cap,off,tex,dy){
     off=off===undefined?18:off;
+    dy=dy||0;
     var w=2*Math.PI*r/n+2.6, dA=360/n, s='';
     for(var i=0;i<n;i++){
       var a=i*dA;
       var bg=stripGrad(base,a,dA,off);
       var bm='normal';
       if(tex){ bg=RUST+','+bg; bm='multiply,normal'; }
-      s+='<i class="seg" style="width:'+w+'px;height:'+len+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-len/2)+'px;transform:rotateY('+a+'deg) translateZ('+r+'px);background:'+bg+';background-blend-mode:'+bm+'"></i>';
+      s+='<i class="seg" style="width:'+w+'px;height:'+len+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-len/2+dy)+'px;transform:rotateY('+a+'deg) translateZ('+r+'px);background:'+bg+';background-blend-mode:'+bm+'"></i>';
     }
     if(cap){
-      var capBg='linear-gradient(180deg,#8a8e8a,#2a2d2b)';
-      // 端盖：半径收 0.88、椭圆做薄（纵深 ±0.12r），透视下投影不超出环的轮廓
-      var rc=r*0.88, ch=rc*0.24;
-      s+='<i class="seg" style="width:'+(2*rc)+'px;height:'+ch+'px;margin-left:'+(-rc)+'px;margin-top:'+(-ch/2)+'px;transform:rotateX(90deg) translateZ('+(len/2)+'px);border-radius:50%;background:'+capBg+';border:1px solid #141615"></i>';
+      // 端盖：扁椭圆封口（颜色随底色），把管子与法兰之间的空隙封死 → 扁平圆柱实心垫片
+      var rc=r*0.94, ch=rc*0.30;
+      var capHi='linear-gradient(180deg,'+shadeColor(base,1.12)+','+shadeColor(base,0.72)+')';
+      var capLo='linear-gradient(180deg,'+shadeColor(base,0.78)+','+shadeColor(base,0.46)+')';
+      s+='<i class="seg" style="width:'+(2*rc)+'px;height:'+ch+'px;margin-left:'+(-rc)+'px;margin-top:'+(-ch/2+dy+len/2)+'px;transform:rotateX(90deg) translateZ('+(len/2)+'px);border-radius:50%;background:'+capHi+';border:1px solid #141615"></i>';
       if(cap==='both'){
-        s+='<i class="seg" style="width:'+(2*rc)+'px;height:'+ch+'px;margin-left:'+(-rc)+'px;margin-top:'+(-ch/2)+'px;transform:rotateX(90deg) translateZ(-'+(len/2)+'px);border-radius:50%;background:linear-gradient(180deg,#6a6e6a,#1e201f);border:1px solid #141615"></i>';
+        s+='<i class="seg" style="width:'+(2*rc)+'px;height:'+ch+'px;margin-left:'+(-rc)+'px;margin-top:'+(-ch/2+dy-len/2)+'px;transform:rotateX(90deg) translateZ(-'+(len/2)+'px);border-radius:50%;background:'+capLo+';border:1px solid #141615"></i>';
       }
     }
     return s;
@@ -179,13 +181,13 @@
     // 法兰：真 3D 短粗套环（cylY 与主管同轴，非正对玩家的平面贴片）+ 6 颗沿圆周朝外的螺栓 + 上下端盖
     function flangeHTML(x,y,off){
       var s='<div class="pipe3" style="left:'+x+'px;top:'+y+'px">';
-      // 环形卡箍：外套略大并加两道凸缘，明显凸出主管
-      s+=cylY(27,10,30,104,false,off,true);            // 下凸缘
-      s+=cylY(29,22,30,104,false,off,true);           // 主体套环（最粗，视觉突出）
-      s+=cylY(27,10,30,104,false,off,true);            // 上凸缘
+      // 扁平圆柱垫片：薄壁圆柱 + 上下端盖封口（中间不悬空），再叠两道薄凸缘
+      s+=cylY(22,13,32,104,'both',off,true,0);        // 主体（封口中空）
+      s+=cylY(25,5,32,112,false,off,true,9.5);        // 下凸缘
+      s+=cylY(25,5,32,112,false,off,true,-9.5);       // 上凸缘
       for(var i=0;i<8;i++){
         var a=11+i*45; // 错开 11°，避免螺栓压在明暗交界
-        s+='<i class="seg flange-bolt" style="transform:rotateY('+a+'deg) translateZ(30px)"></i>';
+        s+='<i class="seg flange-bolt" style="transform:rotateY('+a+'deg) translateZ(22px)"></i>';
       }
       return s+'</div>';
     }
