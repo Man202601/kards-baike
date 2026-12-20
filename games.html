@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>战地小游戏 · KARDS 卡牌百科</title>
+<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="games.css?v=5">
+</head>
+<body data-page="games">
+
+<aside class="sidebar">
+  <a class="side-brand" href="index.html"><i class="sb-logo">K</i><b>KARDS 卡牌百科</b></a>
+  <nav class="side-nav">
+    <a href="index.html">主界面</a>
+    <a href="cards.html">全卡牌图鉴</a>
+    <a href="deckbuilder.html">卡组构筑器</a>
+    <a class="on" href="games.html">战地小游戏</a>
+    <a href="ai.html">AI 百科</a>
+    <a href="news.html">资讯动态</a>
+  </nav>
+  <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
+</aside>
+
+<div class="page">
+  <main class="wrap">
+    <section id="secGames" class="block">
+      <div class="block-head"><h2>战地小游戏</h2><span>四款基于 KARDS 机制的即玩小游戏 · 打开就能玩</span></div>
+
+      <nav class="game-tabs" id="gameTabs">
+        <button class="gtab on" data-g="draft"><b>闪电构筑</b><span>60 秒抢牌组</span></button>
+        <button class="gtab" data-g="frontline"><b>前线对决</b><span>指挥点对战</span></button>
+        <button class="gtab" data-g="credit"><b>指挥点算账</b><span>凑费用心算</span></button>
+        <button class="gtab" data-g="memory"><b>记忆战场</b><span>翻牌配对</span></button>
+        <button class="gtab" data-g="arena"><b>竞技场选卡</b><span>三选一 40 张</span></button>
+        <button class="gtab" data-g="factory"><b>军工厂</b><span>卡牌增量</span></button>
+      </nav>
+
+      <div class="game-bar">
+        <div id="gameMsg" class="game-msg">加载卡池中…</div>
+        <div class="game-hud">
+          <span id="gameHud"></span>
+          <button id="gameRestart" class="ghost small">重新开始</button>
+        </div>
+      </div>
+
+      <div id="gameStage" class="game-stage">
+        <div class="pool-loading">卡池加载中…</div>
+      </div>
+
+      <div class="game-help" id="gameHelp"></div>
+    </section>
+  </main>
+</div>
+
+<script src="common.js?v=1"></script>
+<script src="games/core.js?v=2"></script>
+<script src="games/draft.js?v=4"></script>
+<script src="games/frontline.js?v=3"></script>
+<script src="games/credit.js?v=2"></script>
+<script src="games/memory.js?v=4"></script>
+<script src="games/arena.js?v=2"></script>
+<script src="games/factory.js?v=3"></script>
+<script src="games/shell.js?v=2"></script>
+<script src="auth.js?v=11"></script>
+</body>
+</html>

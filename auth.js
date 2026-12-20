@@ -107,11 +107,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if (PAGE !== 'index') {
     loadAcc().then(() => {
       const s = session();
-      if (!s) { location.replace('index.html'); return; }
+      /* 小游戏页无需登录即可游玩 */
+      if (!s && PAGE !== 'games') { location.replace('index.html'); return; }
       const w = document.getElementById('whoami');
-      if (w) w.textContent = s.type === 'admin' ? '管理员' : s.username;
+      if (w) w.textContent = s ? (s.type === 'admin' ? '管理员' : s.username) : '游客';
       const lb = document.getElementById('logoutBtn');
-      if (lb) lb.onclick = logout;
+      if (lb) {
+        if (s) lb.onclick = logout;
+        else lb.style.display = 'none';
+      }
     });
     return;
   }
