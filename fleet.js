@@ -156,7 +156,7 @@
     var W=window.innerWidth, H=window.innerHeight;
     var SB=sideOffset();
     /* 两根竖管 = 内容边界：所有页面内容必须收在两管之间（corridor），不越过管道 */
-    var MARGIN=96;                                  // 管道离屏幕边缘的余量（保证外拐 64px 不出屏）
+    var MARGIN=104;                                  // 管道离屏幕边缘的余量（保证外拐 64px 不出屏）
     var LX=Math.round(SB+MARGIN), RX=Math.round(W-MARGIN);
     var corridor=RX-LX;
     var contentW=Math.min(1120,corridor-130);
@@ -165,10 +165,10 @@
     else root.style.removeProperty('--fleet-corridor');
     var GBodyX=RX-100;
     var GBx=GBodyX+64;          // 旁通竖管轴线：走在球盘右侧外缘（不被球体遮挡）                         // 右表球鼓腔体中心 x（串联在旁通竖管上，左移避免与主管穿模）
-        var valveY=Math.round(H*0.40);
-    var gaugeY=Math.round(H*0.467);
-    var beaconY=Math.round(H*0.355);
-    var flanges=[0.14,0.52,0.86].map(function(f){ return Math.round(H*f); });
+        var valveY=Math.round(H*0.31);
+    var gaugeY=Math.round(H*0.355);
+    var beaconY=Math.round(H*0.62);
+    var flanges=[0.10,0.46,0.80].map(function(f){ return Math.round(H*f); });
 
     // 平滑管体：整根一根 div，连续圆柱渐变 + 中央高光 + 环向焊缝 + 锈蚀/颗粒做旧 + 环境投影
     var WELD='repeating-linear-gradient(0deg,transparent 0 238px,rgba(0,0,0,.30) 238px 240px,rgba(255,255,255,.14) 240px 241.5px,transparent 241.5px 262px)';
@@ -184,15 +184,21 @@
     function pipeMat(left,top,base,off){
       var b=base===undefined?PIPE_BASE:base;
       var o=off===undefined?18:off;
-      return 'background:'+hilite(o)+','+RUST+','+GRAIN+','+cylBG(b,o)+';'+
-             'background-blend-mode:normal,multiply,multiply,normal;'+
-             'background-position:0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
+      /* 立体管壁着色：轮廓光(亮边) + 窄高光带 + 暗侧 + 圆柱渐变 + 做旧 → 读起来是圆管不是贴片 */
+      var rim=(o>0)
+        ? 'linear-gradient(270deg,rgba(255,244,220,.16) 0%,rgba(255,244,220,0) 9%),linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%)'
+        : 'linear-gradient(90deg,rgba(255,244,220,.16) 0%,rgba(255,244,220,0) 9%),linear-gradient(270deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%)';
+      var spec='linear-gradient(90deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.10) 42%,rgba(255,255,255,.26) '+
+        (o>0?'66%':'34%')+',rgba(255,255,255,.08) '+(o>0?'76%':'44%')+',rgba(255,255,255,0) 88%)';
+      return 'background:'+rim+','+spec+','+RUST+','+GRAIN+','+cylBG(b,o)+';'+
+             'background-blend-mode:normal,normal,multiply,multiply,normal;'+
+             'background-position:0 0,0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
     }
     function pipeDiv(x,y,len,r,base,horiz,weld,off){
-      var left=x-r, top=y-len/2;
+      var left=x, top=y-len/2;   /* left 用基准轴 + margin-left:-r 居中；背景纹理按视觉左边缘 x-r 对齐 */
       var bg='background:'+hilite(off)+','+RUST+','+GRAIN+','+cylBG(base,off===undefined?18:off)+';'+
         'background-blend-mode:normal,multiply,multiply,normal;'+
-        'background-position:0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
+        'background-position:0 0,'+texPos(x-r,top)+','+texPos(x-r,top)+',0 0;';
       if(weld) bg='background:'+hilite(off)+','+RUST+','+GRAIN+','+WELD+','+cylBG(base,off===undefined?18:off)+';'+
         'background-blend-mode:normal,multiply,multiply,normal,normal;'+
         'background-position:0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0,0 0;';
@@ -207,14 +213,14 @@
     function flangeHTML(x,y,off){
       /* 扁圆柱卡箍：与主管共用 pipeMat → 颜色/做旧完全一致；
          螺栓为从侧壁凸出的立柱铆钉（轴向与管道一致） */
-      var R=22, H=15;
+      var R=28, H=19;
       var left=x-R, top=y-H/2;
       var collar='<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+(2*R)+'px;height:'+H+'px;'+
         pipeMat(left,top,PIPE_BASE,off)+
         'border-radius:3px;box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.38),'+
         '0 4px 9px rgba(0,0,0,.5)"></div>';
       /* 螺钉：正面 5 颗六角头，围绕管道成环排列，轴向与管道一致（朝观众凸出） */
-      var rx=15, ry=4.6, heads=[], shadows=[];
+      var rx=19, ry=5.6, heads=[], shadows=[];
       [18,90,162,234,306].forEach(function(a){
         var ang=a*Math.PI/180;
         var bx=x+rx*Math.cos(ang), by=y+ry*Math.sin(ang);
@@ -273,19 +279,22 @@
     }
     // 折弯管路：长竖直段 + 圆弧弯管（Z 形，只向屏幕外侧弯，内容走廊不被侵入）
     function vRun(x,y0,y1,r,base,weld,off){ return pipeDiv(x,(y0+y1)/2,(y1-y0),r,base,false,weld===undefined?true:weld,off); }
+    function branch(x,x2,y,r,base,R,dir){
+      /* 从主管拐出的短支管：一个圆弧弯头 + 水平短管 + 端盖 */
+      var sgn=(x2>x)?1:-1;
+      var arc=bend(x+sgn*R,y-R,r,R,base,sgn>0?'TR':'TL',dir);
+      var len=Math.abs(x2-x)-R;
+      var mid=x+sgn*(R+len/2);
+      var cap=pipeDiv(x2,y,3,r+2,base,false,false,sgn>0?18:-18);
+      return arc+Hp(mid,y,len,r,base,false,sgn>0?18:-18)+cap;
+    }
     function sidePipe(x,dir){
-      var out=64*dir, R=26, s='';
-      var off=(dir<0)?18:-18;   /* 左管亮带偏右(靠内容)，右管亮带偏左(靠内容) → 左右镜像 */
-      var yA=Math.round(H*0.18), yB=Math.round(H*0.30), yC=Math.round(H*0.62), yD=Math.round(H*0.78);
-      s+=vRun(x,-30,yA-R+2,17,116,false,off);
-      s+=jog(x,x+out,yA,17,116,R,off,dir);
-      s+=vRun(x+out,yA+R-2,yB-R+2,17,116,false,off);
-      s+=jog(x+out,x,yB,17,116,R,off,dir);
-      s+=vRun(x,yB+R-2,yC-R+2,17,116,false,off);
-      s+=jog(x,x+out,yC,17,116,R,off,dir);
-      s+=vRun(x+out,yC+R-2,yD-R+2,17,116,false,off);
-      s+=jog(x+out,x,yD,17,116,R,off,dir);
-      s+=vRun(x,yD+R-2,H+30,17,116,false,off);
+      /* 贯通立柱：一根到底的连续直管（不再分段，避免看起来"管道消失"），
+         上下各一个内拐短支管（带端盖），符合参考图的机械管路结构 */
+      var r=24, R=30, out=46*dir, s='';
+      s+=vRun(x,-40,H+40,r,116,false,dir<0?18:-18);          // 连续主管
+      s+=branch(x,x+out,Math.round(H*0.085),r,116,R,dir);     // 顶部内拐支管
+      s+=branch(x,x+out,Math.round(H*0.915),r,116,R,dir);     // 底部内拐支管
       return s;
     }
 
@@ -299,7 +308,7 @@
     /* ===== 左侧：折弯竖管 + 法兰 + 手轮 ===== */
     html+=sidePipe(LX,-1);
     flanges.forEach(function(y){ html+=flangeHTML(LX,y,18); }); // 三处法兰均在未折弯的基线竖段上
-    html+=Hp(LX+28,valveY,36,6,116);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
+    html+=Hp(LX+38,valveY,44,8,116);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
     html+='<div class="fleet-device" style="left:'+(LX-14)+'px;top:'+(valveY-52)+'px">'+
             '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button></div>';
 
