@@ -166,7 +166,7 @@
     var GBodyX=RX-100;
     var GBx=GBodyX+64;          // 旁通竖管轴线：走在球盘右侧外缘（不被球体遮挡）                         // 右表球鼓腔体中心 x（串联在旁通竖管上，左移避免与主管穿模）
         var valveY=Math.round(H*0.31);
-    var gaugeY=Math.round(H*0.355);
+    var gaugeY=Math.round(H*0.50);
     var beaconY=Math.round(H*0.62);
     var flanges=[0.10,0.46,0.80].map(function(f){ return Math.round(H*f); });
 
@@ -288,33 +288,63 @@
       var cap=pipeDiv(x2,y,3,r+2,base,false,false,sgn>0?18:-18);
       return arc+Hp(mid,y,len,r,base,false,sgn>0?18:-18)+cap;
     }
-    function sidePipe(x,dir){
-      /* 贯通立柱：一根到底的连续粗管（参考图即如此），不再加多余支管 */
-      var r=24;
-      return vRun(x,-40,H+40,r,116,false,dir<0?18:-18);
+    /* 透视补偿：抬离墙面(translateZ)会被透视放大并向外扩，按比例拉回指定基准线 */
+    function perspPos(x,y,z){
+      var OX=window.innerWidth*0.5, OY=window.innerHeight*0.46, k=1100/(1100-z);
+      return [Math.round(OX+(x-OX)/k), Math.round(OY+(y-OY)/k)];
+    }
+    /* 立柱装配：整体倾斜（参考图非垂直）、沿法线离墙（高于桌面感）、法兰规律等距分布 */
+    function pipeColumn(x,dir,tilt,withBend){
+      var r=20, R=25, out='';
+      /* 法兰：沿柱高等距（规律分布） */
+      var n=Math.max(4,Math.round((H-120)/150)), y0=Math.round(H*0.06), y1=Math.round(H*0.94);
+      var step=(y1-y0)/(n-1), off=dir<0?18:-18;
+      for(var i=0;i<n;i++){ out+=flangeHTML(0,Math.round(y0+step*i),off); }
+      if(withBend){
+        /* 左柱：明确折弯一段（先直后外拐再直），像参考图那样有明显弯折 */
+        var yB=Math.round(H*0.44), jogOut=38*dir;
+        out+='<div class="pipe3" style="left:'+(-r)+'px;top:-40px;width:'+(2*r)+'px;height:'+(yB+40)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(yB+40)/2)+'px;'+
+             pipeMat(-r,-(yB+40)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
+        out+=jog(0,jogOut,yB,r,PIPE_BASE,30,off,dir);
+        out+='<div class="pipe3" style="left:'+(jogOut-r)+'px;top:'+(yB-14)+'px;width:'+(2*r)+'px;height:'+(H+40-yB)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+40-yB)/2)+'px;'+
+             pipeMat(jogOut-r,(yB-14)-(H+40-yB)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
+      }else{
+        out+='<div class="pipe3" style="left:'+(-r)+'px;top:-40px;width:'+(2*r)+'px;height:'+(H+80)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+80)/2)+'px;'+
+             pipeMat(-r,-(H+80)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
+      }
+      /* 装配组：倾斜 + 抬离墙面（translateZ）→ 明显高于桌面 */
+      var pc=perspPos(x,0,28);
+      return '<div class="pipecol" style="left:'+pc[0]+'px;top:'+pc[1]+'px;width:0;height:'+H+'px;transform:translateZ(28px) rotateZ('+tilt+'deg);transform-origin:50% 0">'+
+             out+'</div>';
     }
 
     /* ===== 参考图道具组：全部带 3D 透视与投影，紧贴两侧立柱 ===== */
     function propsHTML(){
-      /* 道具对齐：左列统一左边缘 AL、右列统一右边缘 AR，纵向按参考图节奏排布 */
-      var AL=Math.max(6,LX-116), AR=Math.min(window.innerWidth-6,RX+30), o='';
+      /* 道具跟随倾斜后的立柱轴线（左边下端向左、右边下端向右） */
+      var TL=4, TR=-3.5, Z=28;
+      var pcL=perspPos(LX,0,Z), pcR=perspPos(RX,0,Z);
+      function axisL(y){ return pcL[0]+Math.tan(TL*Math.PI/180)*y; }
+      function axisR(y){ return pcR[0]+Math.tan(TR*Math.PI/180)*y; }
+      var o='';
       function at(cls,x,y,extra){ return '<div class="prop '+cls+'" style="left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;'+(extra||'')+'"></div>'; }
-      /* ---- 左列：全部左边缘对齐 AL ---- */
-      o+=at('pcardback',AL,6);                                   // 卡背（左上，略出画）
-      o+='<div class="prop pcounter" style="left:'+Math.round(AL)+'px;top:118px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
-      o+='<div class="prop psphere" style="left:'+Math.round(AL)+'px;top:'+Math.round(H*0.285)+'px"><span class="ring"></span><span class="bolt"></span></div>';
-      o+=at('ppistol',AL,Math.round(H*0.545));                  // 小手枪
-      o+=at('prifle',AL,Math.round(H*0.79));                     // 步枪（握把木托）
-      o+='<div class="prop pbullet" style="left:'+Math.round(AL+104)+'px;top:'+Math.round(H*0.775)+'px"><span class="case"></span><span class="tip"></span></div>';
-      o+='<div class="prop pcounter" style="left:'+Math.round(AL)+'px;top:'+Math.round(H*0.885)+'px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
-      /* ---- 右列：全部右边缘对齐 AR ---- */
-      o+='<div class="prop pcluster" style="left:'+Math.round(AR-150)+'px;top:'+Math.round(H*0.004)+'px">'+
+      /* ---- 左列：随左柱轴线 ---- */
+      o+=at('pcardback',axisL(6)-18,6);
+      o+='<div class="prop pcounter" style="left:'+Math.round(axisL(118)-6)+'px;top:118px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
+      o+='<div class="prop psphere" style="left:'+Math.round(axisL(H*0.285)-4)+'px;top:'+Math.round(H*0.285)+'px"><span class="ring"></span><span class="bolt"></span></div>';
+      o+='<div class="prop ppistol" style="left:'+Math.round(axisL(H*0.545)-10)+'px;top:'+Math.round(H*0.545)+'px">'+
+         '<span class="slide"></span><span class="grip"></span><span class="barrel"></span><span class="trigger"></span></div>';
+      o+='<div class="prop prifle" style="left:'+Math.round(axisL(H*0.79)-12)+'px;top:'+Math.round(H*0.79)+'px">'+
+         '<span class="barrel"></span><span class="muzzle"></span><span class="stock"></span><span class="grip"></span><span class="trigger"></span></div>';
+      o+='<div class="prop pbullet" style="left:'+Math.round(axisL(H*0.775)+98)+'px;top:'+Math.round(H*0.775)+'px"><span class="case"></span><span class="tip"></span></div>';
+      o+='<div class="prop pcounter" style="left:'+Math.round(axisL(H*0.885)-6)+'px;top:'+Math.round(H*0.885)+'px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
+      /* ---- 右列：随右柱轴线 ---- */
+      o+='<div class="prop pcluster" style="left:'+Math.round(axisR(0)+RX-150)+'px;top:2px">'+
          '<i style="left:26px;top:8px;width:16px;height:118px;transform:rotate(-24deg)"></i>'+
          '<i style="left:56px;top:0;width:14px;height:104px;transform:rotate(-16deg)"></i>'+
          '<i style="left:80px;top:14px;width:13px;height:92px;transform:rotate(-9deg)"></i></div>';
-      o+='<div class="prop pbook" style="left:'+Math.round(AR-96)+'px;top:'+Math.round(H*0.004)+'px;transform:rotateZ(-7deg) rotateY(26deg) translateZ(6px)"><span class="pages"></span></div>';
-      o+='<div class="prop pbook" style="left:'+Math.round(AR-96)+'px;top:'+Math.round(H*0.785)+'px;transform:rotateZ(9deg) rotateY(-24deg) translateZ(8px)"><span class="pages"></span></div>';
-      o+='<div class="prop pbook grey" style="left:'+Math.round(AR-124)+'px;top:'+Math.round(H*0.885)+'px;transform:rotateZ(-14deg) rotateY(-18deg) translateZ(4px)"><span class="pages"></span></div>';
+      o+='<div class="prop pbook" style="left:'+Math.round(axisR(0)-88)+'px;top:2px;transform:rotateZ(-7deg) rotateY(26deg) translateZ(6px)"><span class="pages"></span></div>';
+      o+='<div class="prop pbook" style="left:'+Math.round(axisR(H*0.785)-96)+'px;top:'+Math.round(H*0.785)+'px;transform:rotateZ(9deg) rotateY(-24deg) translateZ(8px)"><span class="pages"></span></div>';
+      o+='<div class="prop pbook grey" style="left:'+Math.round(axisR(H*0.885)-124)+'px;top:'+Math.round(H*0.885)+'px;transform:rotateZ(-14deg) rotateY(-18deg) translateZ(4px)"><span class="pages"></span></div>';
       return o;
     }
     /* 中心总部牌：按需求不做 */
@@ -326,16 +356,14 @@
       '<div class="beacon-glow" id="fBeaconGlow" style="left:'+(RX-52)+'px;top:'+(beaconY-52)+'px"></div>';
     var html='<div class="rig" id="fRig"><div class="fleet-glow"></div>';
 
-    /* ===== 左侧：折弯竖管 + 法兰 + 手轮 ===== */
-    html+=sidePipe(LX,-1);
-    flanges.forEach(function(y){ html+=flangeHTML(LX,y,18); }); // 三处法兰均在未折弯的基线竖段上
+    /* ===== 左侧：倾斜立柱（带折弯）+ 规律法兰 + 手轮 ===== */
+    html+=pipeColumn(LX,-1,4,true);
     html+=Hp(LX+38,valveY,44,8,116);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
     html+='<div class="fleet-device" style="left:'+(LX-14)+'px;top:'+(valveY-52)+'px">'+
             '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button></div>';
 
-    /* ===== 右侧：折弯竖管 + 法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
-    html+=sidePipe(RX,1);
-    flanges.forEach(function(y){ html+=flangeHTML(RX,y,-18); });
+    /* ===== 右侧：倾斜立柱 + 规律法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
+    html+=pipeColumn(RX,1,-3.5,false);
     // 旁通管：主管→圆弧弯→上竖管→表背→下竖管→圆弧弯→主管（全程弯管无球头）
     html+=jog(RX,GBx,gaugeY-108,12,116,14,-18,1);
     html+=pipeDiv(GBx,(gaugeY-94+gaugeY-42)/2,(gaugeY-42)-(gaugeY-94),12,116,false,false,-18);

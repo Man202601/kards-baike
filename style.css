@@ -82,6 +82,8 @@ body.modal-open{overflow:hidden}
 /* 3D 圆柱容器 */
 .pipe3{position:absolute;transform-style:preserve-3d;pointer-events:none}
 .pipe3.h{transform:rotateZ(90deg)}
+/* 立柱装配组：保持 3D 上下文，整体可倾斜/离墙 */
+.pipecol{position:absolute;transform-style:preserve-3d;pointer-events:none;transform-origin:50% 0}
 /* 装置容器 */
 .fleet-device{position:absolute;pointer-events:auto;transform-style:preserve-3d}
 
