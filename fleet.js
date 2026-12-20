@@ -156,7 +156,7 @@
     var W=window.innerWidth, H=window.innerHeight;
     var SB=sideOffset();
     /* 两根竖管 = 内容边界：所有页面内容必须收在两管之间（corridor），不越过管道 */
-    var MARGIN=96;                                  // 管道离屏幕边缘的余量（保证外拐 64px 不出屏）
+    var MARGIN=114;                                  // 管道离屏幕边缘的余量（保证外拐 64px 不出屏）
     var LX=Math.round(SB+MARGIN), RX=Math.round(W-MARGIN);
     var corridor=RX-LX;
     var contentW=Math.min(1120,corridor-130);
@@ -207,14 +207,14 @@
     function flangeHTML(x,y,off){
       /* 扁圆柱卡箍：与主管共用 pipeMat → 颜色/做旧完全一致；
          螺栓为从侧壁凸出的立柱铆钉（轴向与管道一致） */
-      var R=22, H=15;
+      var R=26, H=17;
       var left=x-R, top=y-H/2;
       var collar='<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+(2*R)+'px;height:'+H+'px;'+
-        pipeMat(left,top,PIPE_BASE,off)+
-        'border-radius:3px;box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.38),'+
+        pipeMat(left,top,PIPE_BASE+10,off)+
+        'border-radius:5px;box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.18),'+
         '0 4px 9px rgba(0,0,0,.5)"></div>';
       /* 螺钉：正面 5 颗六角头，围绕管道成环排列，轴向与管道一致（朝观众凸出） */
-      var rx=15, ry=4.6, heads=[], shadows=[];
+      var rx=18, ry=5.4, heads=[], shadows=[];
       [18,90,162,234,306].forEach(function(a){
         var ang=a*Math.PI/180;
         var bx=x+rx*Math.cos(ang), by=y+ry*Math.sin(ang);
@@ -242,9 +242,9 @@
       var cross='radial-gradient(circle '+D+'px at '+mx+' '+my+','+
         'rgba(0,0,0,0) '+(R-r-1)+'px,'+
         shadeColor(base,0.74)+' '+(R-r)+'px,'+
-        shadeColor(base,1.00)+' '+(R-r+3)+'px,'+
-        shadeColor(base,1.12)+' '+(R+1)+'px,'+
-        shadeColor(base,0.90)+' '+(R+5)+'px,'+
+        shadeColor(base,0.96)+' '+(R-r+3)+'px,'+
+        shadeColor(base,1.05)+' '+(R+1)+'px,'+
+        shadeColor(base,0.88)+' '+(R+5)+'px,'+
         shadeColor(base,0.72)+' '+(R+r)+'px,'+
         'rgba(0,0,0,0) '+(R+r+1)+'px)';
       var m1='radial-gradient(circle '+D+'px at '+mx+' '+my+',transparent 0 '+(R-r)+'px,#000 '+(R-r+1)+'px)';
@@ -274,18 +274,18 @@
     // 折弯管路：长竖直段 + 圆弧弯管（Z 形，只向屏幕外侧弯，内容走廊不被侵入）
     function vRun(x,y0,y1,r,base,weld,off){ return pipeDiv(x,(y0+y1)/2,(y1-y0),r,base,false,weld===undefined?true:weld,off); }
     function sidePipe(x,dir){
-      var out=64*dir, R=26, s='';
+      var out=74*dir, R=30, s='';
       var off=(dir<0)?18:-18;   /* 左管亮带偏右(靠内容)，右管亮带偏左(靠内容) → 左右镜像 */
       var yA=Math.round(H*0.18), yB=Math.round(H*0.30), yC=Math.round(H*0.62), yD=Math.round(H*0.78);
-      s+=vRun(x,-30,yA-R+2,17,116,false,off);
-      s+=jog(x,x+out,yA,17,116,R,off,dir);
-      s+=vRun(x+out,yA+R-2,yB-R+2,17,116,false,off);
-      s+=jog(x+out,x,yB,17,116,R,off,dir);
-      s+=vRun(x,yB+R-2,yC-R+2,17,116,false,off);
-      s+=jog(x,x+out,yC,17,116,R,off,dir);
-      s+=vRun(x+out,yC+R-2,yD-R+2,17,116,false,off);
-      s+=jog(x+out,x,yD,17,116,R,off,dir);
-      s+=vRun(x,yD+R-2,H+30,17,116,false,off);
+      s+=vRun(x,-30,yA-R+2,21,116,false,off);
+      s+=jog(x,x+out,yA,21,116,R,off,dir);
+      s+=vRun(x+out,yA+R-2,yB-R+2,21,116,false,off);
+      s+=jog(x+out,x,yB,21,116,R,off,dir);
+      s+=vRun(x,yB+R-2,yC-R+2,21,116,false,off);
+      s+=jog(x,x+out,yC,21,116,R,off,dir);
+      s+=vRun(x+out,yC+R-2,yD-R+2,21,116,false,off);
+      s+=jog(x+out,x,yD,21,116,R,off,dir);
+      s+=vRun(x,yD+R-2,H+30,21,116,false,off);
       return s;
     }
 
