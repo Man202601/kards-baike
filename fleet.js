@@ -217,7 +217,7 @@
       var left=x-R, top=y-H/2;
       var collar='<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+(2*R)+'px;height:'+H+'px;'+
         pipeMat(left,top,PIPE_BASE,off)+
-        'border-radius:3px;box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.38),'+
+        'border-radius:7px;box-shadow:inset 0 2px 2px rgba(255,255,255,.16),inset 0 -3px 4px rgba(0,0,0,.32),inset 4px 0 5px rgba(0,0,0,.18),inset -4px 0 5px rgba(0,0,0,.18),'+
         '0 4px 9px rgba(0,0,0,.5)"></div>';
       /* 螺钉：正面 5 颗六角头，围绕管道成环排列，轴向与管道一致（朝观众凸出） */
       var rx=19, ry=5.6, heads=[], shadows=[];
@@ -303,13 +303,13 @@
       if(withBend){
         /* 左柱：明确折弯一段（先直后外拐再直），像参考图那样有明显弯折 */
         var yB=Math.round(H*0.44), jogOut=38*dir;
-        out+='<div class="pipe3" style="left:'+(-r)+'px;top:-40px;width:'+(2*r)+'px;height:'+(yB+40)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(yB+40)/2)+'px;'+
+        out+='<div class="pipe3" style="left:0px;top:-40px;width:'+(2*r)+'px;height:'+(yB+40)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(yB+40)/2)+'px;'+
              pipeMat(-r,-(yB+40)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
         out+=jog(0,jogOut,yB,r,PIPE_BASE,30,off,dir);
-        out+='<div class="pipe3" style="left:'+(jogOut-r)+'px;top:'+(yB-14)+'px;width:'+(2*r)+'px;height:'+(H+40-yB)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+40-yB)/2)+'px;'+
+        out+='<div class="pipe3" style="left:'+jogOut+'px;top:'+(yB-14)+'px;width:'+(2*r)+'px;height:'+(H+40-yB)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+40-yB)/2)+'px;'+
              pipeMat(jogOut-r,(yB-14)-(H+40-yB)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
       }else{
-        out+='<div class="pipe3" style="left:'+(-r)+'px;top:-40px;width:'+(2*r)+'px;height:'+(H+80)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+80)/2)+'px;'+
+        out+='<div class="pipe3" style="left:0px;top:-40px;width:'+(2*r)+'px;height:'+(H+80)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+80)/2)+'px;'+
              pipeMat(-r,-(H+80)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
       }
       /* 装配组：倾斜 + 抬离墙面（translateZ）→ 明显高于桌面 */
@@ -320,31 +320,13 @@
 
     /* ===== 参考图道具组：全部带 3D 透视与投影，紧贴两侧立柱 ===== */
     function propsHTML(){
-      /* 道具跟随倾斜后的立柱轴线（左边下端向左、右边下端向右） */
-      var TL=4, TR=-3.5, Z=28;
-      var pcL=perspPos(LX,0,Z), pcR=perspPos(RX,0,Z);
-      function axisL(y){ return pcL[0]+Math.tan(TL*Math.PI/180)*y; }
+      /* 只还原管道：右上角那簇斜管（其余非管道道具一律不做） */
+      var TR=-3.5, Z=28, pcR=perspPos(RX,0,Z);
       function axisR(y){ return pcR[0]+Math.tan(TR*Math.PI/180)*y; }
-      var o='';
-      function at(cls,x,y,extra){ return '<div class="prop '+cls+'" style="left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;'+(extra||'')+'"></div>'; }
-      /* ---- 左列：随左柱轴线 ---- */
-      o+=at('pcardback',axisL(6)-18,6);
-      o+='<div class="prop pcounter" style="left:'+Math.round(axisL(118)-6)+'px;top:118px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
-      o+='<div class="prop psphere" style="left:'+Math.round(axisL(H*0.285)-4)+'px;top:'+Math.round(H*0.285)+'px"><span class="ring"></span><span class="bolt"></span></div>';
-      o+='<div class="prop ppistol" style="left:'+Math.round(axisL(H*0.545)-10)+'px;top:'+Math.round(H*0.545)+'px">'+
-         '<span class="slide"></span><span class="grip"></span><span class="barrel"></span><span class="trigger"></span></div>';
-      o+='<div class="prop prifle" style="left:'+Math.round(axisL(H*0.79)-12)+'px;top:'+Math.round(H*0.79)+'px">'+
-         '<span class="barrel"></span><span class="muzzle"></span><span class="stock"></span><span class="grip"></span><span class="trigger"></span></div>';
-      o+='<div class="prop pbullet" style="left:'+Math.round(axisL(H*0.775)+98)+'px;top:'+Math.round(H*0.775)+'px"><span class="case"></span><span class="tip"></span></div>';
-      o+='<div class="prop pcounter" style="left:'+Math.round(axisL(H*0.885)-6)+'px;top:'+Math.round(H*0.885)+'px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
-      /* ---- 右列：随右柱轴线 ---- */
-      o+='<div class="prop pcluster" style="left:'+Math.round(axisR(0)+RX-150)+'px;top:2px">'+
-         '<i style="left:26px;top:8px;width:16px;height:118px;transform:rotate(-24deg)"></i>'+
-         '<i style="left:56px;top:0;width:14px;height:104px;transform:rotate(-16deg)"></i>'+
-         '<i style="left:80px;top:14px;width:13px;height:92px;transform:rotate(-9deg)"></i></div>';
-      o+='<div class="prop pbook" style="left:'+Math.round(axisR(0)-88)+'px;top:2px;transform:rotateZ(-7deg) rotateY(26deg) translateZ(6px)"><span class="pages"></span></div>';
-      o+='<div class="prop pbook" style="left:'+Math.round(axisR(H*0.785)-96)+'px;top:'+Math.round(H*0.785)+'px;transform:rotateZ(9deg) rotateY(-24deg) translateZ(8px)"><span class="pages"></span></div>';
-      o+='<div class="prop pbook grey" style="left:'+Math.round(axisR(H*0.885)-124)+'px;top:'+Math.round(H*0.885)+'px;transform:rotateZ(-14deg) rotateY(-18deg) translateZ(4px)"><span class="pages"></span></div>';
+      var o='<div class="prop pcluster" style="left:'+Math.round(axisR(0)-150)+'px;top:2px">'+
+        '<i style="left:26px;top:8px;width:16px;height:118px;transform:rotate(-24deg)"></i>'+
+        '<i style="left:56px;top:0;width:14px;height:104px;transform:rotate(-16deg)"></i>'+
+        '<i style="left:80px;top:14px;width:13px;height:92px;transform:rotate(-9deg)"></i></div>';
       return o;
     }
     /* 中心总部牌：按需求不做 */
