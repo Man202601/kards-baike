@@ -26,7 +26,7 @@
     <section id="secAI" class="block">
       <div class="block-head"><h2>AI 百科</h2><span>每次提问实时检索 Kards Wiki 最新资料 · 用自然语言提问</span></div>
       <div class="chatbox paper-panel">
-        <div id="msgs"><div class="msg bot">你好！可以问我卡牌数据、机制词条、扩展包、玩法等，例如「什么是闪击」「德国有哪些坦克」「T-34 1942」。每次提问我都会先联网检索 Kards Wiki 的最新资料再作答。引用到资料的回答会标绿边；联网与资料库都找不到时 AI 会补充推断并标黄边提醒你核对，请注意辨别。</div></div>
+        <div id="msgs"><div class="msg bot">想查什么直接问就行——卡牌数值、机制词条、版本出处都可以。比如「闪击怎么算」「德国有哪些坦克」。回答会附资料来源：绿边代表查到了 wiki 原文，黄边是我根据已有资料的推断，建议再核对一下。</div></div>
         <div class="chatinput"><input id="aiq" placeholder="输入问题，例如：什么是闪击？德国有哪些坦克？" autocomplete="off"><button id="aisend" class="primary">发送</button></div>
       </div>
     </section>
@@ -39,5 +39,7 @@
 <script src="chat.js?v=12"></script>
 <script src="auth.js?v=11"></script>
 <script src="fleet.js?v=48"></script>
+<script src="upgrades/registry.js?v=1"></script>
+<script src="upgrades/loader.js?v=1"></script>
 </body>
 </html>
