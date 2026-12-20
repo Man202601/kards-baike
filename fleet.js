@@ -85,23 +85,32 @@
     }
     return 'linear-gradient(90deg,'+stops.join(',')+')';
   }
+  function cylBGv(base){
+    var stops=[];
+    for(var i=0;i<=14;i++){
+      var a=-90+i*(180/14);
+      var pos=((Math.sin(a*Math.PI/180)+1)/2*100).toFixed(2);
+      stops.push(shadeColor(base,stripV(a,18))+' '+pos+'%');
+    }
+    return 'linear-gradient(180deg,'+stops.join(',')+')';
+  }
   function hilite(off){
     var c=off===undefined?18:off;          // 高光带位置：正值偏右、负值偏左
     var p=(Math.sin(c*Math.PI/180)+1)/2*100;
     return 'linear-gradient(90deg,rgba(255,255,255,0) '+(p-13).toFixed(1)+'%,rgba(255,255,255,.12) '+(p-4).toFixed(1)+'%,rgba(255,255,255,.19) '+p.toFixed(1)+'%,rgba(255,255,255,.11) '+(p+4).toFixed(1)+'%,rgba(255,255,255,0) '+(p+13).toFixed(1)+'%)';
   }
   var RUST_L='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270 0 0 0 0.30 0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0.22 0%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27 opacity=%2760%27/%3E%3C/svg%3E\')';
-  var RUST='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cdefs%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270 0 0 0 0.30 0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0.22 0%27/%3E%3C/filter%3E%3Cfilter id=%27b%27%3E%3CfeGaussianBlur stdDeviation=%2712%27/%3E%3C/filter%3E%3C/defs%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27 opacity=%2760%27/%3E%3C/svg%3E\')';
-  var GRAIN='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%279%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%27180%27 height=%27180%27 filter=%27url(%23g)%27 opacity=%270.4%27/%3E%3C/svg%3E\')';
+  var RUST='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270.6 0 0 0 0.18 0 0.42 0 0 0.11 0 0 0.22 0 0.05 0 0 0 0 0.15%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27/%3E%3C/svg%3E\')';
+  var GRAIN='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%279%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%2764%27 height=%2764%27 filter=%27url(%23g)%27 opacity=%270.32%27/%3E%3C/svg%3E\')';
 
   // 轴沿 Y 的圆柱（竖管 / 横管经 rotateZ / 法兰短粗环）。cap=false 不画端盖（贯穿管两端伸出屏幕）
-  function cylY(r,len,n,base,cap,off,tex,dy){
+  function cylY(r,len,n,base,cap,off,tex,dy,flat){
     off=off===undefined?18:off;
     dy=dy||0;
     var w=2*Math.PI*r/n+2.6, dA=360/n, s='';
     for(var i=0;i<n;i++){
       var a=i*dA;
-      var bg=stripGrad(base,a,dA,off);
+      var bg=flat?shadeColor(base,stripV(a+dA/2,off)):stripGrad(base,a,dA,off);
       var bm='normal';
       if(tex){ bg=RUST+','+bg; bm='multiply,normal'; }
       s+='<i class="seg" style="width:'+w+'px;height:'+len+'px;margin-left:'+(-w/2)+'px;margin-top:'+(-len/2+dy)+'px;transform:rotateY('+a+'deg) translateZ('+r+'px);background:'+bg+';background-blend-mode:'+bm+'"></i>';
@@ -180,39 +189,59 @@
     function Hp(x,y,len,r,base){ return pipeDiv(x,y,len,r,base,true); }
     // 法兰：真 3D 短粗套环（cylY 与主管同轴，非正对玩家的平面贴片）+ 6 颗沿圆周朝外的螺栓 + 上下端盖
     function flangeHTML(x,y,off){
-      var s='<div class="pipe3" style="left:'+x+'px;top:'+y+'px">';
-      // 扁平圆柱垫片：薄壁圆柱 + 上下端盖封口（中间不悬空），再叠两道薄凸缘
-      s+=cylY(22,13,32,104,'both',off,true,0);        // 主体（封口中空）
-      s+=cylY(25,5,32,112,false,off,true,9.5);        // 下凸缘
-      s+=cylY(25,5,32,112,false,off,true,-9.5);       // 上凸缘
-      for(var i=0;i<8;i++){
-        var a=11+i*45; // 错开 11°，避免螺栓压在明暗交界
-        s+='<i class="seg flange-bolt" style="transform:rotateY('+a+'deg) translateZ(22px)"></i>';
-      }
-      return s+'</div>';
+      /* 扁圆柱卡箍：与主管同一套圆柱渐变+做旧（无面片接缝、无肋纹），上下沿内阴影做出厚度；
+         螺栓为从侧壁凸出的立柱铆钉（轴向与管道一致，正面看不到螺钉头） */
+      var R=22, H=15;
+      var collar='<div class="pipe3" style="left:'+(x-R)+'px;top:'+(y-H/2)+'px;width:'+(2*R)+'px;height:'+H+'px;'+
+        'background:'+cylBG(116,off)+','+RUST+','+GRAIN+';background-blend-mode:normal,multiply,multiply;'+
+        'background-position:0 0,'+texPos(x-R,y-H/2)+','+texPos(x-R,y-H/2)+';'+
+        'border-radius:3px;box-shadow:inset 0 2px 2px rgba(255,255,255,.22),inset 0 -3px 4px rgba(0,0,0,.55),'+
+        'inset 3px 0 4px rgba(0,0,0,.28),inset -3px 0 4px rgba(0,0,0,.28),0 4px 9px rgba(0,0,0,.55)"></div>';
+      /* 侧面铆钉：左右各 2 枚，竖直小柱从卡箍侧壁凸出（轴向与管道一致） */
+      var studs='';
+      [[-1,-3.5],[1,-3.5],[-1,3.5],[1,3.5]].forEach(function(b){
+        var sw=4, sh=5.4;
+        var lx=(b[0]<0)?(x-R-sw+1):(x+R-1);
+        studs+='<div class="pipe3" style="left:'+lx+'px;top:'+(y+b[1]-sh/2)+'px;width:'+sw+'px;height:'+sh+'px;'+
+          'background:linear-gradient(90deg,#31342e 0%,#7e837b 40%,#5a5e57 66%,#22251f 100%);'+
+          'border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.28)"></div>';
+      });
+      return collar+studs;
     }
     // 弯管：四分之一圆环 div（与直管共用同一套渐变/锈蚀/颗粒背景 + 径向 mask 掏空），
     // 颜色质感与直管完全一致，真正"一根管子弯过去"，无球头、无色差、无实心楔块
     function bend(cx,cy,r,R,base,corner,side){
-      var D=R+r, left=0, top=0, rad='', mx='', my='';
-      if(corner==='TR'){ left=cx-D; top=cy;   rad='border-bottom-left-radius:100%;';  mx='100%'; my='0'; }
-      if(corner==='TL'){ left=cx;   top=cy;   rad='border-bottom-right-radius:100%;'; mx='0';    my='0'; }
-      if(corner==='BL'){ left=cx;   top=cy-D; rad='border-top-right-radius:100%;';    mx='0';    my='100%'; }
-      if(corner==='BR'){ left=cx-D; top=cy-D; rad='border-top-left-radius:100%;';     mx='100%'; my='100%'; }
-      var mask='radial-gradient(circle '+D+'px at '+mx+' '+my+',transparent '+(R-r)+'px,#000 '+(R-r+1)+'px)';
-      /* 高光沿管轴走：以弯心为圆心的柔和环状亮带（贴在管中线半径 R 上），管体本身为径向明暗，边缘压暗 */
-      /* 管体径向明暗：中间亮、内外缘暗，亮度基准与主管 cylBG 一致 */
-      var body='radial-gradient(circle '+D+'px at '+mx+' '+my+',#6f736b 0%,#5c605a 48%,#3c3f39 80%,#232620 100%)';
-      var spec='radial-gradient(circle '+D+'px at '+mx+' '+my+',transparent '+(R-10)+'px,'+
-        'rgba(255,255,255,.10) '+(R-2)+'px,rgba(255,255,255,.035) '+(R+4)+'px,'+
-        'rgba(0,0,0,.20) '+(R+8)+'px,transparent '+(R+12)+'px)';
-      /* 内外侧不对称压暗：side=-1 左管（外侧在左），side=1 右管（外侧在右）→ 左右镜像对称 */
-      var wrap=(side<0)?'linear-gradient(90deg,rgba(0,0,0,.34),rgba(0,0,0,0) 62%)'
-                       :'linear-gradient(270deg,rgba(0,0,0,.34),rgba(0,0,0,0) 62%)';
-      return '<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+D+'px;height:'+D+'px;'+rad+
-        'background:'+wrap+','+body+','+spec+','+RUST+','+GRAIN+';background-blend-mode:normal,normal,normal,multiply,multiply;'+
-        'background-position:0 0,0 0,0 0,'+texPos(left,top)+','+texPos(left,top)+';'+
-        '-webkit-mask:'+mask+';mask:'+mask+'"></div>';
+      /* 平滑圆弧弯管：环形本体（径向横截面着色，与主管同基准）+ 沿弧两端压暗（与直管接缝同步） */
+      var D=R+r, mx,my,left,top;
+      if(corner==='TR'){ mx='100%'; my='0'; left=cx-D; top=cy; }
+      else if(corner==='TL'){ mx='0'; my='0'; left=cx; top=cy; }
+      else if(corner==='BL'){ mx='0'; my='100%'; left=cx; top=cy-D; }
+      else { mx='100%'; my='100%'; left=cx-D; top=cy-D; }
+      /* 沿弧压暗：conic 百分比（0=上,25=右,50=下,75=左） */
+      var A0={'TR':50,'TL':50,'BL':25,'BR':75}[corner];
+      var A1={'TR':75,'TL':25,'BL':0,'BR':50}[corner];
+      var ramp='conic-gradient(from 0deg at 50% 50%,'+
+        'rgba(0,0,0,0) 0%,rgba(0,0,0,0) '+A0+'%,'+
+        'rgba(0,0,0,.20) '+(A0+(A1-A0)*0.16).toFixed(1)+'%,'+
+        'rgba(0,0,0,.08) '+(A0+(A1-A0)*0.5).toFixed(1)+'%,'+
+        'rgba(0,0,0,.20) '+(A0+(A1-A0)*0.84).toFixed(1)+'%,'+
+        'rgba(0,0,0,0) '+A1+'%,rgba(0,0,0,0) 100%)';
+      /* 横截面：中线最亮，与主管中心带同亮度 */
+      var cross='radial-gradient(circle '+D+'px at '+mx+' '+my+','+
+        'rgba(0,0,0,0) '+(R-r-1)+'px,'+
+        shadeColor(base,0.58)+' '+(R-r)+'px,'+
+        shadeColor(base,1.14)+' '+R+'px,'+
+        shadeColor(base,0.72)+' '+(R+r)+'px,'+
+        'rgba(0,0,0,0) '+(R+r+1)+'px)';
+      /* 环形掩码：只保留半径 (R-r)…(R+r) 的圆环（四分之一） */
+      var m1='radial-gradient(circle '+D+'px at '+mx+' '+my+',transparent 0 '+(R-r)+'px,#000 '+(R-r+1)+'px)';
+      var m2='radial-gradient(circle '+D+'px at '+mx+' '+my+',#000 0 '+(R+r)+'px,transparent '+(R+r+1)+'px)';
+      var mask=m1+','+m2;
+      return '<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+D+'px;height:'+D+'px;'+
+        'background:'+ramp+','+cross+','+RUST+','+GRAIN+';background-blend-mode:normal,normal,multiply,multiply;'+
+        'background-position:0 0,0 0,'+texPos(left,top)+','+texPos(left,top)+';'+
+        '-webkit-mask-image:'+mask+';-webkit-mask-composite:source-in;'+
+        'mask-image:'+mask+';mask-composite:intersect"></div>';
     }
     function jog(x0,x1,y,r,base,R,off,side){
       R=R||26;
