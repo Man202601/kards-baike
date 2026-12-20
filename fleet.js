@@ -195,7 +195,7 @@
              'background-position:0 0,0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
     }
     function pipeDiv(x,y,len,r,base,horiz,weld,off){
-      var left=x, top=y-len/2;   /* left 用基准轴 + margin-left:-r 居中；背景纹理按视觉左边缘 x-r 对齐 */
+      var left=x, top=y;   /* 用基准轴 + margin 居中（不可再减半，否则整根管会偏移半个身长） */
       var bg='background:'+hilite(off)+','+RUST+','+GRAIN+','+cylBG(base,off===undefined?18:off)+';'+
         'background-blend-mode:normal,multiply,multiply,normal;'+
         'background-position:0 0,'+texPos(x-r,top)+','+texPos(x-r,top)+',0 0;';
