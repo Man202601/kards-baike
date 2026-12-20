@@ -3,12 +3,11 @@
      军工厂（升级 → 产钢更快） → 钢铁 → 升级步兵营（步兵更强）→ 造步兵 → 步兵上前线杀敌
      敌人一波比一波多、越来越强；前线被打穿就会打到总部血量。
      军工厂负责"滚雪球"的节奏，前线战斗负责把产出花掉。
-     支持离线收益、本地存档、重组（换永久荣誉）。 */
+     不存档：每次重开都从零开始。当前局内可重组换荣誉。 */
 (function () {
   'use strict';
   var KG = window.KG;
   var G = window.KG_GAMES = window.KG_GAMES || {};
-  var SAVE_KEY = 'kards_factory_v2';
 
   var HQ_HP = 40, SLOTS = 5, WAVE_GAP = 22, MAX_F = 60, MAX_B = 40, CLICK_CD = 150;
 
@@ -49,28 +48,16 @@
       '步兵会自动与敌人交战：伤害 = 攻 − 防，打不过就升级步兵营。' +
       '敌人一波比一波<b>多、越来越强</b>；前线被打穿，敌人会打到总部（30 点血）。' +
       '撑过更多波次得分越高；实在卡住时可以<b>重组</b>（清空进度换永久荣誉：每点 +2% 产钢、+5% 步兵攻击）。' +
-      '进度自动保存，离开页面回来可领取<b>离线收益</b>（最多 8 小时）。',
+      '<b>不保存进度</b>：每次重新打开都从零开始，享受从头升级的过程。',
     start: function (st, hud, say) {
-      var S = load();
+      var S = fresh();
       var mine = [], foes = [], waveT = 0, wave = 0, kills = 0, over = false, siege = 0;
 
-      function load() {
-        try {
-          var raw = localStorage.getItem(SAVE_KEY);
-          if (raw) {
-            var o = JSON.parse(raw);
-            if (o && o.v === 2) {
-              o.steel = o.steel || 0; o.total = o.total || 0;
-              o.F = o.F || 1; o.B = o.B || 1; o.honor = o.honor || 0;
-              o.best = o.best || 0; o.hp = (o.hp === undefined ? HQ_HP : o.hp);
-              o.ts = Date.now();
-              return o;
-            }
-          }
-        } catch (e) { }
-        return { v: 2, steel: 30, total: 0, F: 1, B: 1, honor: 0, best: 0, hp: HQ_HP, ts: Date.now() };
+      /* 每次开局都是全新状态：不读取、不写入任何本地存档，并清掉旧版本残留 */
+      function fresh() {
+        try { localStorage.removeItem('kards_factory_v2'); } catch (e) { }
+        return { steel: 30, total: 0, F: 1, B: 1, honor: 0, best: 0, hp: HQ_HP };
       }
-      function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } }
 
       /* 卡图：步兵营用步兵卡，敌人用坦克/火炮卡做红色调 */
       var artInf = null, artFoe = null;
@@ -190,7 +177,7 @@
           });
         }
         L('第 ' + wave + ' 波来袭：' + n + ' 名敌人', 'foe');
-        if (wave > S.best) { S.best = wave; save(); }
+        if (wave > S.best) S.best = wave;
       }
 
       function combat() {
@@ -217,7 +204,6 @@
             over = true;
             S.hp = 0;
             if (wave > S.best) S.best = wave;
-            save();
             say('防线崩溃！坚持到第 ' + wave + ' 波，最高记录 ' + S.best + ' 波。', 'bad');
           }
         }
@@ -229,7 +215,7 @@
         if (S.F >= MAX_F) { say('军工厂已满级', 'bad'); return; }
         if (S.steel < c) { say('钢材不足（需要 ' + fmt(c) + '）', 'bad'); return; }
         S.steel -= c; S.F++;
-        save(); draw();
+        draw();
         say('军工厂升级到 Lv.' + S.F + '，产钢更快了');
       });
       st.querySelector('#fBUp').addEventListener('click', function () {
@@ -237,7 +223,7 @@
         if (S.B >= MAX_B) { say('步兵营已满级', 'bad'); return; }
         if (S.steel < c) { say('钢材不足（需要 ' + fmt(c) + '）', 'bad'); return; }
         S.steel -= c; S.B++;
-        save(); draw();
+        draw();
         say('步兵营升级到 Lv.' + S.B + '，新造的步兵更强了');
       });
       var lastManual = 0;
@@ -256,20 +242,10 @@
         S.honor += h;
         S.steel = 0; S.total = 0; S.F = 1; S.B = 1; S.hp = HQ_HP;
         wave = 0; waveT = 0; kills = 0; mine = []; foes = []; over = false;
-        save(); draw();
+        draw();
         say('重组完成！获得 ' + h + ' 点荣誉（永久 +' + (h * 2) + '% 产钢、+' + (h * 5) + '% 步兵攻击）', 'good');
       });
 
-      /* 离线收益：按当前产速结算，最多 8 小时 */
-      var away = Math.floor((Date.now() - (S.ts || Date.now())) / 1000);
-      if (away > 60) {
-        var gain = Math.min(away, OFFLINE_CAP) * fRate(S.F, S.honor);
-        if (gain > 0) {
-          S.steel += gain; S.total += gain;
-          say('欢迎回来！离线 ' + Math.floor(Math.min(away, OFFLINE_CAP) / 60) + ' 分钟，领取钢材 ' + fmt(gain), 'good');
-        }
-      }
-      S.ts = Date.now(); save();
       draw();
       say('军工厂开工！先升级军工厂提速产钢，再造步兵上前线。');
 
@@ -282,8 +258,6 @@
           if (waveT >= WAVE_GAP) { waveT = 0; spawnWave(); }
           combat();
         }
-        S.ts = Date.now();
-        if (Math.random() < 0.2) save();
         draw();
       }, 1000);
     }
