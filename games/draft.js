@@ -1,12 +1,12 @@
 /* games/draft.js — 闪电构筑 Lightning Draft
-   三轮选一：每轮从 3 张中挑 1 张，8 张卡牌组成卡组；总费用 ≤ 10 指挥点，
-   稀有度与派系加成计入战力，60 秒倒计时 */
+   三轮选一：每轮从 3 张中挑 1 张，8 张卡牌组成卡组；总费用 ≤ 24 指挥点，
+   稀有度与派系加成计入战力，90 秒倒计时 */
 (function () {
   'use strict';
   var KG = window.KG;
   var G = window.KG_GAMES = window.KG_GAMES || {};
 
-  var LIMIT_TIME = 60, MAX_CARDS = 8, BUDGET = 10, ROUNDS = 3;
+  var LIMIT_TIME = 90, MAX_CARDS = 8, BUDGET = 24, ROUNDS = 3;
   var RARITY_BONUS = { Standard: 0, Restricted: 2, Elite: 4, Special: 6 };
 
   function rarityOf(c) {
@@ -18,8 +18,8 @@
   }
 
   G.draft = {
-    help: '规则：<b>60 秒</b>内完成 <b>3 轮</b>选牌，每轮从 3 张里挑 1 张，共选 <b>8 张</b>成卡组。' +
-      '卡组总费用不得超过 <b>10 指挥点</b>。评分 = Σ(攻+防) + 稀有度加成（限定+2 / 精英+4 / 特殊+6）' +
+    help: '规则：<b>90 秒</b>内完成 <b>3 轮</b>选牌，每轮从 3 张里挑 1 张，共选 <b>8 张</b>成卡组。' +
+      '卡组总费用不得超过 <b>24 指挥点</b>。评分 = Σ(攻+防) + 稀有度加成（限定+2 / 精英+4 / 特殊+6）' +
       '+ 派系加成（同派系 ≥3 张 +3，≥5 张 +6），按星评级结算。',
     start: function (st, hud, say) {
       var deck = [], round = 0, left = LIMIT_TIME, over = false, tk = null;
@@ -66,7 +66,16 @@
 
       function showOptions(n) {
         poolEl.innerHTML = '';
-        KG.pick(KG.pool(), n).forEach(function (c) {
+        /* 优先给出剩余预算付得起的牌，避免出现"三张都买不起"的死局 */
+        var remain = BUDGET - cost();
+        var fit = [], rest = [];
+        KG.pool().forEach(function (c) { (KG.cost(c) <= remain ? fit : rest).push(c); });
+        var opts = KG.pick(fit, n);
+        if (opts.length < n) {
+          rest.sort(function (a, b) { return KG.cost(a) - KG.cost(b); });
+          opts = opts.concat(rest.slice(0, n - opts.length));
+        }
+        opts.forEach(function (c) {
           var el = KG.cardEl(c, { playable: true });
           var tag = document.createElement('span');
           tag.className = 'kc-tag';
@@ -130,7 +139,7 @@
 
       render();
       showOptions(3);
-      say('第一轮开始！从 3 张里挑 1 张，凑满 8 张、费用不超 10 点。');
+      say('第一轮开始！从 3 张里挑 1 张，凑满 8 张、费用不超 ' + BUDGET + ' 点。');
       KG.stopAll();
       tk = KG.setTimer(function () {
         left--;
