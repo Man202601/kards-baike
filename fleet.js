@@ -100,7 +100,7 @@
     return 'linear-gradient(90deg,rgba(255,255,255,0) '+(p-13).toFixed(1)+'%,rgba(255,255,255,.12) '+(p-4).toFixed(1)+'%,rgba(255,255,255,.19) '+p.toFixed(1)+'%,rgba(255,255,255,.11) '+(p+4).toFixed(1)+'%,rgba(255,255,255,0) '+(p+13).toFixed(1)+'%)';
   }
   var RUST_L='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270 0 0 0 0.30 0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0.22 0%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27 opacity=%2760%27/%3E%3C/svg%3E\')';
-  var RUST='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270.10 0 0 0 0.17 0.09 0 0 0 0.16 0.07 0 0 0 0.14 0 0 0 0 0.10%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27/%3E%3C/svg%3E\')';
+  var RUST='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270.12 0 0 0 0.22 0.08 0 0 0 0.12 0.04 0 0 0 0.04 0 0 0 0 0.15%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27/%3E%3C/svg%3E\')';
   var GRAIN='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%279%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%2764%27 height=%2764%27 filter=%27url(%23g)%27 opacity=%270.32%27/%3E%3C/svg%3E\')';
 
   // 轴沿 Y 的圆柱（竖管 / 横管经 rotateZ / 法兰短粗环）。cap=false 不画端盖（贯穿管两端伸出屏幕）
@@ -156,7 +156,7 @@
     var W=window.innerWidth, H=window.innerHeight;
     var SB=sideOffset();
     /* 两根竖管 = 内容边界：所有页面内容必须收在两管之间（corridor），不越过管道 */
-    var MARGIN=104;                                  // 管道离屏幕边缘的余量（保证外拐 64px 不出屏）
+    var MARGIN=96;                                  // 管道离屏幕边缘的余量（保证外拐 64px 不出屏）
     var LX=Math.round(SB+MARGIN), RX=Math.round(W-MARGIN);
     var corridor=RX-LX;
     var contentW=Math.min(1120,corridor-130);
@@ -165,10 +165,10 @@
     else root.style.removeProperty('--fleet-corridor');
     var GBodyX=RX-100;
     var GBx=GBodyX+64;          // 旁通竖管轴线：走在球盘右侧外缘（不被球体遮挡）                         // 右表球鼓腔体中心 x（串联在旁通竖管上，左移避免与主管穿模）
-        var valveY=Math.round(H*0.31);
-    var gaugeY=Math.round(H*0.50);
-    var beaconY=Math.round(H*0.62);
-    var flanges=[0.10,0.46,0.80].map(function(f){ return Math.round(H*f); });
+        var valveY=Math.round(H*0.40);
+    var gaugeY=Math.round(H*0.467);
+    var beaconY=Math.round(H*0.355);
+    var flanges=[0.14,0.52,0.86].map(function(f){ return Math.round(H*f); });
 
     // 平滑管体：整根一根 div，连续圆柱渐变 + 中央高光 + 环向焊缝 + 锈蚀/颗粒做旧 + 环境投影
     var WELD='repeating-linear-gradient(0deg,transparent 0 238px,rgba(0,0,0,.30) 238px 240px,rgba(255,255,255,.14) 240px 241.5px,transparent 241.5px 262px)';
@@ -180,25 +180,19 @@
     }
     /* 全站统一管件材质：圆柱渐变(cylBG) + 固定强度做旧(RUST/GRAIN)，
        主管/弯管/法兰/接头全部调用它 → 颜色与做旧完全一致，无接缝色差 */
-    var PIPE_BASE=124;
+    var PIPE_BASE=116;
     function pipeMat(left,top,base,off){
       var b=base===undefined?PIPE_BASE:base;
       var o=off===undefined?18:off;
-      /* 立体管壁着色：轮廓光(亮边) + 窄高光带 + 暗侧 + 圆柱渐变 + 做旧 → 读起来是圆管不是贴片 */
-      var rim=(o>0)
-        ? 'linear-gradient(270deg,rgba(255,244,220,.16) 0%,rgba(255,244,220,0) 9%),linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%)'
-        : 'linear-gradient(90deg,rgba(255,244,220,.16) 0%,rgba(255,244,220,0) 9%),linear-gradient(270deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 16%)';
-      var spec='linear-gradient(90deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.10) 42%,rgba(255,255,255,.26) '+
-        (o>0?'66%':'34%')+',rgba(255,255,255,.08) '+(o>0?'76%':'44%')+',rgba(255,255,255,0) 88%)';
-      return 'background:'+rim+','+spec+','+RUST+','+GRAIN+','+cylBG(b,o)+';'+
-             'background-blend-mode:normal,normal,multiply,multiply,normal;'+
-             'background-position:0 0,0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
+      return 'background:'+hilite(o)+','+RUST+','+GRAIN+','+cylBG(b,o)+';'+
+             'background-blend-mode:normal,multiply,multiply,normal;'+
+             'background-position:0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
     }
     function pipeDiv(x,y,len,r,base,horiz,weld,off){
-      var left=x, top=y;   /* 用基准轴 + margin 居中（不可再减半，否则整根管会偏移半个身长） */
+      var left=x, top=y;   /* 居中修正：left/top 为基准轴，由 margin 居中（不可重复减半，否则管道缺一大截） */
       var bg='background:'+hilite(off)+','+RUST+','+GRAIN+','+cylBG(base,off===undefined?18:off)+';'+
         'background-blend-mode:normal,multiply,multiply,normal;'+
-        'background-position:0 0,'+texPos(x-r,top)+','+texPos(x-r,top)+',0 0;';
+        'background-position:0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0;';
       if(weld) bg='background:'+hilite(off)+','+RUST+','+GRAIN+','+WELD+','+cylBG(base,off===undefined?18:off)+';'+
         'background-blend-mode:normal,multiply,multiply,normal,normal;'+
         'background-position:0 0,'+texPos(left,top)+','+texPos(left,top)+',0 0,0 0;';
@@ -213,14 +207,14 @@
     function flangeHTML(x,y,off){
       /* 扁圆柱卡箍：与主管共用 pipeMat → 颜色/做旧完全一致；
          螺栓为从侧壁凸出的立柱铆钉（轴向与管道一致） */
-      var R=28, H=19;
+      var R=22, H=15;
       var left=x-R, top=y-H/2;
       var collar='<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+(2*R)+'px;height:'+H+'px;'+
         pipeMat(left,top,PIPE_BASE,off)+
-        'border-radius:7px;box-shadow:inset 0 2px 2px rgba(255,255,255,.16),inset 0 -3px 4px rgba(0,0,0,.32),inset 4px 0 5px rgba(0,0,0,.18),inset -4px 0 5px rgba(0,0,0,.18),'+
+        'border-radius:3px;box-shadow:inset 0 1px 1px rgba(255,255,255,.14),inset 0 -2px 3px rgba(0,0,0,.38),'+
         '0 4px 9px rgba(0,0,0,.5)"></div>';
       /* 螺钉：正面 5 颗六角头，围绕管道成环排列，轴向与管道一致（朝观众凸出） */
-      var rx=19, ry=5.6, heads=[], shadows=[];
+      var rx=15, ry=4.6, heads=[], shadows=[];
       [18,90,162,234,306].forEach(function(a){
         var ang=a*Math.PI/180;
         var bx=x+rx*Math.cos(ang), by=y+ry*Math.sin(ang);
@@ -265,11 +259,8 @@
     function jog(x0,x1,y,r,base,R,off,side){
       R=R||26;
       var s=(x1>x0)?1:-1;
-      var hlen=Math.abs(x1-x0)-2*R;             // 水平段净长（必须 ≥ 0，否则弯头失效）
-      if(hlen<4){ R=Math.max(8,Math.floor(Math.abs(x1-x0)/2)-2); hlen=Math.abs(x1-x0)-2*R; }
-      if(hlen<2) hlen=2;
       return bend(x0+s*R,y-R,r,R,base,s>0?'TR':'TL',side)+
-             Hp((x0+s*R+x1-s*R)/2,y,hlen+4,r,base,false,off)+
+             Hp((x0+s*R+x1-s*R)/2,y,Math.abs(x1-x0)-2*R+4,r,base,false,off)+
              bend(x1-s*R,y+R,r,R,base,s>0?'BL':'BR',side);
     }
     // 向上折版本：末端竖管从弯头向上走（压力表下侧接入表背）
@@ -282,71 +273,22 @@
     }
     // 折弯管路：长竖直段 + 圆弧弯管（Z 形，只向屏幕外侧弯，内容走廊不被侵入）
     function vRun(x,y0,y1,r,base,weld,off){ return pipeDiv(x,(y0+y1)/2,(y1-y0),r,base,false,weld===undefined?true:weld,off); }
-    function branch(x,x2,y,r,base,R,dir){
-      /* 从主管拐出的短支管：一个圆弧弯头 + 水平短管 + 端盖 */
-      var sgn=(x2>x)?1:-1;
-      var arc=bend(x+sgn*R,y-R,r,R,base,sgn>0?'TR':'TL',dir);
-      var len=Math.abs(x2-x)-R;
-      var mid=x+sgn*(R+len/2);
-      var cap=pipeDiv(x2,y,3,r+2,base,false,false,sgn>0?18:-18);
-      return arc+Hp(mid,y,len,r,base,false,sgn>0?18:-18)+cap;
-    }
-    /* 透视补偿：抬离墙面(translateZ)会被透视放大并向外扩，按比例拉回指定基准线 */
-    function perspPos(x,y,z){
-      var OX=window.innerWidth*0.5, OY=window.innerHeight*0.46, k=1100/(1100-z);
-      return [Math.round(OX+(x-OX)/k), Math.round(OY+(y-OY)/k)];
-    }
-    /* 立柱装配：整体倾斜（参考图非垂直）、沿法线离墙（高于桌面感）、法兰规律等距分布。
-       竖直段严格覆盖目标区间：top=段中点 + margin-top:-段长/2（避免重复减半导致整段错位） */
-    function pipeColumn(x,dir,tilt,withBend){
-      var r=20, R=25, out='';
-      var off=dir<0?18:-18;
-      function seg(cx,top,bot){
-        var len=bot-top, mid=(top+bot)/2;
-        return '<div class="pipe3" style="left:'+cx+'px;top:'+mid+'px;width:'+(2*r)+'px;height:'+len+'px;'+
-               'margin-left:'+(-r)+'px;margin-top:'+(-len/2)+'px;'+
-               pipeMat(cx-r,mid-len/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
-      }
-      if(withBend){
-        /* 左柱：明确折弯一段（先直 → 外拐 → 再直），拐距必须 > 2R 否则弯头几何失效 */
-        var yB=Math.round(H*0.44), jogOut=46*dir, JR=21;
-        /* 卡箍：上下两段各自沿本段轴线等距分布 */
-        var nUp=3, nDn=3;
-        for(var i=0;i<nUp;i++){
-          var yu=Math.round(H*0.07+(yB-40-H*0.07)*i/(nUp-1||1));
-          out+=flangeHTML(0,yu,off);
-        }
-        for(var j=0;j<nDn;j++){
-          var yd=Math.round(yB+50+(H*0.93-(yB+50))*j/(nDn-1||1));
-          out+=flangeHTML(jogOut,yd,off);
-        }
-        out+=seg(0,-40,yB+40);
-        out+=jog(0,jogOut,yB,r,PIPE_BASE,JR,off,dir);
-        out+=seg(jogOut,yB-40,H+40);
-      }else{
-        var n=6, y0=Math.round(H*0.06), y1=Math.round(H*0.94), step=(y1-y0)/(n-1);
-        for(var k=0;k<n;k++){ out+=flangeHTML(0,Math.round(y0+step*k),off); }
-        out+=seg(0,-40,H+40);
-      }
-      /* 装配组：倾斜 + 抬离墙面（translateZ）→ 明显高于桌面 */
-      var pc=perspPos(x,0,28);
-      return '<div class="pipecol" style="left:'+pc[0]+'px;top:'+pc[1]+'px;width:0;height:'+H+'px;transform:translateZ(28px) rotateZ('+tilt+'deg);transform-origin:50% 0">'+
-             out+'</div>';
+    function sidePipe(x,dir){
+      var out=64*dir, R=26, s='';
+      var off=(dir<0)?18:-18;   /* 左管亮带偏右(靠内容)，右管亮带偏左(靠内容) → 左右镜像 */
+      var yA=Math.round(H*0.18), yB=Math.round(H*0.30), yC=Math.round(H*0.62), yD=Math.round(H*0.78);
+      s+=vRun(x,-30,yA-R+2,17,116,false,off);
+      s+=jog(x,x+out,yA,17,116,R,off,dir);
+      s+=vRun(x+out,yA+R-2,yB-R+2,17,116,false,off);
+      s+=jog(x+out,x,yB,17,116,R,off,dir);
+      s+=vRun(x,yB+R-2,yC-R+2,17,116,false,off);
+      s+=jog(x,x+out,yC,17,116,R,off,dir);
+      s+=vRun(x+out,yC+R-2,yD-R+2,17,116,false,off);
+      s+=jog(x+out,x,yD,17,116,R,off,dir);
+      s+=vRun(x,yD+R-2,H+30,17,116,false,off);
+      return s;
     }
 
-    /* ===== 参考图道具组：全部带 3D 透视与投影，紧贴两侧立柱 ===== */
-    function propsHTML(){
-      /* 只还原管道：右上角那簇斜管（其余非管道道具一律不做） */
-      var TR=-3.5, Z=28, pcR=perspPos(RX,0,Z);
-      function axisR(y){ return pcR[0]+Math.tan(TR*Math.PI/180)*y; }
-      var o='<div class="prop pcluster" style="left:'+Math.round(axisR(0)-150)+'px;top:2px">'+
-        '<i style="left:26px;top:8px;width:16px;height:118px;transform:rotate(-24deg)"></i>'+
-        '<i style="left:56px;top:0;width:14px;height:104px;transform:rotate(-16deg)"></i>'+
-        '<i style="left:80px;top:14px;width:13px;height:92px;transform:rotate(-9deg)"></i></div>';
-      return o;
-    }
-    /* 中心总部牌：按需求不做 */
-    function centerHTML(){ return ''; }
     scene=document.createElement('div'); scene.className='fleet-scene';
     // 警示灯与红晕：置于 3D 场景之前的 2D 层（负 z 会被透视缩小偏移，故不放在 rig 内），
     // 精确压在主管轴线上 → 被管体完全遮住，只透出红晕
@@ -354,14 +296,16 @@
       '<div class="beacon-glow" id="fBeaconGlow" style="left:'+(RX-52)+'px;top:'+(beaconY-52)+'px"></div>';
     var html='<div class="rig" id="fRig"><div class="fleet-glow"></div>';
 
-    /* ===== 左侧：倾斜立柱（带折弯）+ 规律法兰 + 手轮 ===== */
-    html+=pipeColumn(LX,-1,4,true);
-    html+=Hp(LX+38,valveY,44,8,116);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
+    /* ===== 左侧：折弯竖管 + 法兰 + 手轮 ===== */
+    html+=sidePipe(LX,-1);
+    flanges.forEach(function(y){ html+=flangeHTML(LX,y,18); }); // 三处法兰均在未折弯的基线竖段上
+    html+=Hp(LX+28,valveY,36,6,116);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
     html+='<div class="fleet-device" style="left:'+(LX-14)+'px;top:'+(valveY-52)+'px">'+
             '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button></div>';
 
-    /* ===== 右侧：倾斜立柱 + 规律法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
-    html+=pipeColumn(RX,1,-3.5,false);
+    /* ===== 右侧：折弯竖管 + 法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
+    html+=sidePipe(RX,1);
+    flanges.forEach(function(y){ html+=flangeHTML(RX,y,-18); });
     // 旁通管：主管→圆弧弯→上竖管→表背→下竖管→圆弧弯→主管（全程弯管无球头）
     html+=jog(RX,GBx,gaugeY-108,12,116,14,-18,1);
     html+=pipeDiv(GBx,(gaugeY-94+gaugeY-42)/2,(gaugeY-42)-(gaugeY-94),12,116,false,false,-18);
@@ -381,7 +325,6 @@
             '</button></div>';
     // 警示灯：贴在主管轴线上并压到主管之后（被管体完全遮住，不可点），只有红晕从管后透出
 
-    html+=propsHTML()+centerHTML();
     html+='</div>';
     scene.innerHTML=beaconLayer+html;
     document.body.insertBefore(scene,document.body.firstChild);
