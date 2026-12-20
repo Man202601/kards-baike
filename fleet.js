@@ -74,6 +74,18 @@
   function stripGrad(base,a,dA,off){
     return 'linear-gradient(90deg,'+shadeColor(base,stripV(a-dA/2,off))+','+shadeColor(base,stripV(a+dA/2,off))+')';
   }
+  // 平滑圆柱着色：整根管子用一条横向渐变模拟圆周明暗（光带按 sin 定位在屏幕横向），
+  // 不再拼面片 → 从根本上消除面片交界的抗锯齿细缝
+  function cylBG(base,off){
+    var stops=[];
+    for(var i=0;i<=14;i++){
+      var a=-90+i*(180/14);
+      var pos=((Math.sin(a*Math.PI/180)+1)/2*100).toFixed(2);
+      stops.push(shadeColor(base,stripV(a,off))+' '+pos+'%');
+    }
+    return 'linear-gradient(90deg,'+stops.join(',')+')';
+  }
+  var HILITE='linear-gradient(90deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.13) 47%,rgba(255,255,255,.20) 50%,rgba(255,255,255,.13) 53%,rgba(255,255,255,0) 62%)';
   // 轴沿 Y 的圆柱（竖管 / 横管经 rotateZ / 法兰短粗环）。cap=false 不画端盖（贯穿管两端伸出屏幕）
   function cylY(r,len,n,base,cap){
     var w=2*Math.PI*r/n+2.6, dA=360/n, s='';
@@ -119,26 +131,39 @@
   function build(){
     cleanup();
     var W=window.innerWidth, H=window.innerHeight;
-    var SB=sideOffset(), zoneW=W-SB;
-    var contentW=Math.min(1120,zoneW-40), contentL=SB+(zoneW-contentW)/2;
-    var LX=Math.round(contentL-100), RX=Math.round(contentL+contentW+100); // 竖管紧贴内容区两侧
+    var SB=sideOffset();
+    /* 两根竖管 = 内容边界：所有页面内容必须收在两管之间（corridor），不越过管道 */
+    var LX=Math.round(SB+40), RX=Math.round(W-40);
+    var corridor=RX-LX;
+    var contentW=Math.min(1120,corridor-130);
+    var root=document.documentElement;
+    if(window.innerWidth>=1340) root.style.setProperty('--fleet-corridor',contentW+'px');
+    else root.style.removeProperty('--fleet-corridor');
     var GBodyX=RX-28;                         // 右表球鼓腔体中心 x（串联在旁通竖管上）
         var valveY=Math.round(H*0.40);
     var gaugeY=Math.round(H*0.42);
     var beaconY=Math.round(H*0.66);
     var flanges=[0.14,0.52,0.86].map(function(f){ return Math.round(H*f); });
 
-    function V(x,y,len,r,sh){ return '<div class="pipe3" style="left:'+x+'px;top:'+y+'px">'+cylY(r,len,24,sh||150,false)+'</div>'; }
-    // 贯穿竖管：多段短面片堆叠（每片≤450px，重叠20px），避免超长面片底部丢画
-    function VFull(x,r,sh){
-      var out='',step=430,y;
-      for(y=-20;y<H+20;y+=step){
-        var len=Math.min(step+20,H+20-y);
-        out+=V(x,y+len/2,len,r,sh);
-      }
-      return out;
+    // 平滑管体：整根一根 div，连续圆柱渐变 + 中央高光 + 环境投影，无分段无细缝
+    function pipeDiv(x,y,len,r,base,horiz){
+      return '<div class="pipe3'+(horiz?' h':'')+'" style="left:'+x+'px;top:'+y+'px;width:'+(2*r)+'px;height:'+len+'px;'+
+        'margin-left:'+(-r)+'px;margin-top:'+(-len/2)+'px;'+
+        'background:'+HILITE+','+cylBG(base,18)+';'+
+        'box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),0 0 20px rgba(0,0,0,.38)"></div>';
     }
-    function Hp(x,y,len,r,sh){ return '<div class="pipe3 h" style="left:'+x+'px;top:'+y+'px">'+cylY(r,len,20,sh||140,false)+'</div>'; }
+    // 贯穿竖管：单根整长 div（平面渐变无 3D 面片，超长不丢画）
+    function VFull(x,r,base){ return pipeDiv(x,H/2,H+60,r,base,false); }
+    function Hp(x,y,len,r,base){ return pipeDiv(x,y,len,r,base,true); }
+    // 法兰：短粗环 + 6 颗螺栓 + 上下受光/背光沿 + 投影
+    function flangeHTML(x,y){
+      var r=21;
+      var boltPos=[[22,26],[22,74],[50,14],[50,86],[78,26],[78,74]];
+      var bolts=boltPos.map(function(p){return 'radial-gradient(circle 2.4px at '+p[0]+'% '+p[1]+'%,#b8bcb6 0 45%,#3a3d3b 60%,transparent 66%)';}).join(',');
+      return '<div class="pipe3" style="left:'+x+'px;top:'+y+'px;width:'+(2*r+6)+'px;height:20px;margin-left:'+(-(r+3))+'px;margin-top:-10px;'+
+        'background:'+bolts+','+cylBG(140,18)+';border-radius:4px;'+
+        'box-shadow:inset 0 2px 2px rgba(255,255,255,.30),inset 0 -2px 3px rgba(0,0,0,.55),inset 2px 0 3px rgba(0,0,0,.35),inset -2px 0 3px rgba(0,0,0,.35),0 3px 9px rgba(0,0,0,.5)"></div>';
+    }
     function El(x,y,d){ return '<div class="elbow" style="left:'+(x-d/2)+'px;top:'+(y-d/2)+'px;width:'+d+'px;height:'+d+'px"></div>'; }
 
     scene=document.createElement('div'); scene.className='fleet-scene';
@@ -147,7 +172,7 @@
     /* ===== 左侧：贯穿竖管 + 顶部球弯头 + 法兰 + 手轮 + K/0 仪表 ===== */
     html+=VFull(LX,17,150);
     html+=El(LX,Math.round(H*0.07),54);
-    flanges.forEach(function(y){ html+='<div class="pipe3" style="left:'+LX+'px;top:'+y+'px">'+cylY(21,18,30,140,'both')+'</div>'; });
+    flanges.forEach(function(y){ html+=flangeHTML(LX,y); });
     html+=Hp(LX+28,valveY,36,6,120);                          // 固定套管：插进主管，伸缩杆尾端始终插在其中
     html+='<div class="fleet-device" style="left:'+(LX-14)+'px;top:'+(valveY-52)+'px">'+
             '<button class="valve" id="fValve" title="上下拖动拧动阀门" aria-label="拧动阀门">'+wheelHTML()+'</button></div>';
@@ -155,12 +180,12 @@
 
     /* ===== 右侧：贯穿竖管 + 法兰 + 旁通管 + 球鼓压力表 + 警示灯 ===== */
     html+=VFull(RX,17,150);
-    flanges.forEach(function(y){ html+='<div class="pipe3" style="left:'+RX+'px;top:'+y+'px">'+cylY(21,18,30,140,'both')+'</div>'; });
+    flanges.forEach(function(y){ html+=flangeHTML(RX,y); });
     // 旁通管：主管→上横管→弯头→上竖管→表体→下竖管→弯头→下横管→主管
-    html+=V(GBodyX,gaugeY-78,60,12,140);
+    html+=pipeDiv(GBodyX,gaugeY-78,60,12,140,false);
     html+=El(GBodyX,gaugeY-108,40);
     html+=Hp((GBodyX+RX)/2,gaugeY-108,Math.abs(RX-GBodyX)+24,12,140);
-    html+=V(GBodyX,gaugeY+72,52,12,140);
+    html+=pipeDiv(GBodyX,gaugeY+72,52,12,140,false);
     html+=El(GBodyX,gaugeY+98,40);
     html+=Hp((GBodyX+RX)/2,gaugeY+98,Math.abs(RX-GBodyX)+24,12,140);
     // 球鼓压力表：腔体向右后方鼓起，表盘组 head 整体 rotateY 侧立

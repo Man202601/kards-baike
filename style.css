@@ -350,7 +350,7 @@ body.side-collapsed .fleet-hint{left:16px}
 .side-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-dim)}
 .side-foot button{padding:6px 10px;font-size:12px}
 .page{margin-left:var(--side-w);min-height:100vh;position:relative;z-index:1}
-.page .wrap{max-width:1120px}
+.page .wrap{max-width:var(--fleet-corridor,1120px)}
 
 /* ===== 主界面仪表盘 ===== */
 .home-hero{padding:clamp(26px,4.5vh,54px) 0 8px;text-align:center}

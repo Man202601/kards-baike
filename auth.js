@@ -18,6 +18,7 @@ function setSession(v) { sessionStorage.setItem('kards_session', JSON.stringify(
 function show(id) {
   ['loginView', 'mainView', 'adminView'].forEach(x => { const el = document.getElementById(x); if (el) el.hidden = (x !== id); });
   if (window.__updateSideToggle) window.__updateSideToggle(id === 'mainView');
+  setTimeout(() => window.dispatchEvent(new Event('resize')), 160); // 视图切换后按新布局重建 3D 场景
 }
 
 /* ---------- 侧边栏伸缩：固定小按钮，点击弹出/收回，偏好存 localStorage ---------- */
