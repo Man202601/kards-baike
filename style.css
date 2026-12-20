@@ -56,7 +56,10 @@ body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Pin
     radial-gradient(circle 2px at 4% 50%,#efe0b0 0 40%,#5a4318 65%,transparent 72%)}
 /* 钢板中央打光：中间亮、四周暗，纯明暗光影 */
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 82% 68% at 50% 40%,rgba(255,255,255,.05) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.30) 78%,rgba(0,0,0,.62) 100%)}
+  background:
+    radial-gradient(ellipse 58% 42% at 50% 24%,rgba(255,246,220,.14) 0%,rgba(255,246,220,.06) 40%,rgba(0,0,0,0) 72%),
+    radial-gradient(ellipse 30% 22% at 50% 8%,rgba(255,248,228,.10) 0%,rgba(255,248,228,0) 70%),
+    radial-gradient(ellipse 82% 68% at 50% 40%,rgba(255,255,255,.05) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.30) 78%,rgba(0,0,0,.62) 100%)}
 body.modal-open{overflow:hidden}
 
 /* ===== 舰队 HQ：按真实截图原样还原 · 真3D · 圆面竖直 · 两侧走廊完整可见 ===== */
@@ -65,8 +68,17 @@ body.modal-open{overflow:hidden}
 .seg{position:absolute;left:50%;top:50%;display:block;backface-visibility:hidden}
 /* 红色警示灯氛围：边缘泛红 */
 .fleet-glow{position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(ellipse 26% 56% at 96% 60%,rgba(255,48,38,.22) 0%,rgba(255,48,38,.08) 44%,rgba(255,48,38,0) 76%),
-             radial-gradient(ellipse 20% 46% at 3% 62%,rgba(255,48,38,.14) 0%,rgba(255,48,38,0) 72%)}
+  background:radial-gradient(ellipse 32% 60% at 95% 52%,rgba(255,48,38,.13) 0%,rgba(255,48,38,.05) 44%,rgba(255,48,38,0) 78%),
+             radial-gradient(ellipse 24% 52% at 4% 58%,rgba(255,48,38,.09) 0%,rgba(255,48,38,0) 74%)}
+/* 警示灯红晕：藏在管后，随灯双闪，向四周泛开 */
+.beacon-glow{position:absolute;width:104px;height:104px;pointer-events:none;transform:translateZ(-60px);
+  background:radial-gradient(circle,rgba(255,90,68,.42) 0%,rgba(255,60,44,.22) 36%,rgba(255,48,38,.08) 60%,rgba(255,48,38,0) 78%);
+  animation:beaconGlow 4.2s ease-in-out infinite}
+@keyframes beaconGlow{0%,100%{opacity:.28;transform:translateZ(-60px) scale(.92)}
+  3%{opacity:.95;transform:translateZ(-60px) scale(1.16)}
+  7%{opacity:.42;transform:translateZ(-60px) scale(1)}
+  10%{opacity:.9;transform:translateZ(-60px) scale(1.14)}
+  15%{opacity:.3;transform:translateZ(-60px) scale(.94)}}
 /* 3D 圆柱容器 */
 .pipe3{position:absolute;transform-style:preserve-3d;pointer-events:none}
 .pipe3.h{transform:rotateZ(90deg)}
@@ -212,9 +224,13 @@ input:focus,select:focus{border-color:var(--brass)}
 .paper-panel{position:relative}
 .paper-panel::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
   box-shadow:inset 0 0 46px rgba(84,60,26,.20),inset 0 0 6px rgba(84,60,26,.12)}
-.paper-panel::after{content:"";position:absolute;top:0;right:0;width:30px;height:30px;pointer-events:none;z-index:2;
-  background:linear-gradient(225deg,var(--steel-dark) 0 49%,rgba(0,0,0,.22) 50%,#c9ba94 51%,#efe5c6 72%,#b7a682 100%);
-  border-radius:0 0 0 8px;box-shadow:-2px 2px 5px rgba(0,0,0,.20)}
+/* 纸卷边下方露出舰队钢板：卷角处切出纸面，透出钢板贴图 */
+.paper-panel{-webkit-mask:none}
+.paper-panel::after{content:"";position:absolute;top:0;right:0;width:32px;height:32px;pointer-events:none;z-index:2;
+  background-image:linear-gradient(225deg,rgba(0,0,0,.55) 0 46%,rgba(255,255,255,.10) 52%,rgba(0,0,0,.30) 100%),
+    var(--tex-plate);
+  background-color:var(--steel-dark);background-blend-mode:normal,multiply;
+  border-radius:0 0 0 8px;box-shadow:-2px 2px 5px rgba(0,0,0,.22)}
 .dialog.paper-panel::after{display:none}
 .paper-panel{background-color:var(--paper);background-image:var(--tex-paper);background-blend-mode:multiply;
   color:var(--paper-ink);border:1px solid #8a7a5a;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 0 0 4px rgba(120,95,55,.08)}
