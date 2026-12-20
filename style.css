@@ -27,7 +27,7 @@
   /* 菱形花纹钢板（diamond plate）：交叉斜向凸起条 */
   --tex-plate:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect width='120' height='120' fill='%232b2d2c'/%3E%3Cg stroke='%23393d3b' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M-10 30 L30 -10 M50 90 L90 50 M-10 90 L30 130 M50 30 L90 -10'/%3E%3C/g%3E%3Cg stroke='%231f2221' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M30 50 L70 10 M90 110 L130 70 M30 110 L70 150 M90 50 L130 10'/%3E%3C/g%3E%3Cg stroke='%234a4e4c' stroke-width='2' stroke-linecap='round' opacity='.7'%3E%3Cpath d='M-8 26 L26 -8 M52 86 L86 52 M-8 86 L26 126 M52 26 L86 -8'/%3E%3Cpath d='M26 46 L66 6 M86 106 L126 66 M26 106 L66 146 M86 46 L126 6'/%3E%3C/g%3E%3C/svg%3E");
   --tex-grime:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='0.5'/%3E%3C/svg%3E");
-  --tex-paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.018' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.32 0 0 0 0 0.22 0 0 0 0 0.10 0 0 0 0.55 0'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.9 0.08' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.30 0 0 0 0 0.22 0 0 0 0 0.12 0 0 0 0.10 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.42'/%3E%3Crect width='300' height='300' filter='url(%23f)'/%3E%3Crect width='300' height='300' filter='url(%23s)'/%3E%3C/svg%3E");
+  --tex-paper:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1024' height='1024'%3E%3Cdefs%3E%3Cfilter id='gr'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cfilter id='fb'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.03' numOctaves='2' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.34 0 0 0 0 0.25 0 0 0 0 0.11 0 0 0 0.12 0'/%3E%3C/filter%3E%3Cfilter id='s1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.014 0.024' numOctaves='5' seed='17' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.44 0 0 0 0 0.29 0 0 0 0 0.11 0 0 0 0.30 0'/%3E%3C/filter%3E%3Cfilter id='s2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045 0.02' numOctaves='3' seed='31' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.52 0 0 0 0 0.34 0 0 0 0 0.13 0 0 0 0.22 0'/%3E%3C/filter%3E%3Cfilter id='sf'%3E%3CfeGaussianBlur stdDeviation='14'/%3E%3C/filter%3E%3Cfilter id='cup' x='-25%25' y='-25%25' width='150%25' height='150%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.017' numOctaves='3' seed='9' result='nz'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='nz' scale='13' xChannelSelector='R' yChannelSelector='G'/%3E%3CfeGaussianBlur stdDeviation='1.1'/%3E%3C/filter%3E%3Cpattern id='wv' width='3' height='3' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 0 H3' stroke='rgba(74,54,24,.055)' stroke-width='1'/%3E%3Cpath d='M0 0 V3' stroke='rgba(255,246,220,.05)' stroke-width='1'/%3E%3C/pattern%3E%3CradialGradient id='vg' cx='50%25' cy='45%25' r='74%25'%3E%3Cstop offset='62%25' stop-color='rgba(58,40,14,0)'/%3E%3Cstop offset='100%25' stop-color='rgba(52,36,12,.30)'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='1024' height='1024' fill='url(%23wv)'/%3E%3Crect width='1024' height='1024' filter='url(%23gr)' opacity='0.2'/%3E%3Crect width='1024' height='1024' filter='url(%23fb)'/%3E%3Crect width='1024' height='1024' filter='url(%23s1)' opacity='0.26'/%3E%3Crect width='1024' height='1024' filter='url(%23s2)' opacity='0.2'/%3E%3Cg filter='url(%23cup)' fill='none' stroke='%236b4a1c' opacity='0.14'%3E%3Ccircle cx='196' cy='516' r='76' stroke-width='9'/%3E%3Ccircle cx='556' cy='214' r='52' stroke-width='7'/%3E%3Ccircle cx='344' cy='392' r='34' stroke-width='5'/%3E%3Ccircle cx='392' cy='392' r='34' stroke-width='4' stroke-dasharray='54 26 88 40'/%3E%3C/g%3E%3Crect width='1024' height='1024' fill='url(%23vg)'/%3E%3Cg stroke='rgba(56,38,12,.2)' fill='none' stroke-width='1'%3E%3Cpath d='M96 208 l34 26 -12 30 28 22 -18 34'/%3E%3Cpath d='M470 428 l40 -18 16 30 -26 24 30 26'/%3E%3Cpath d='M298 88 l24 30 -20 26 26 22'/%3E%3Cpath d='M640 556 l-26 20 14 24 -20 18'/%3E%3C/g%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -70,16 +70,6 @@ body.modal-open{overflow:hidden}
 /* 3D 圆柱容器 */
 .pipe3{position:absolute;transform-style:preserve-3d;pointer-events:none}
 .pipe3.h{transform:rotateZ(90deg)}
-/* 球弯头 */
-.elbow{position:absolute;border-radius:50%;pointer-events:none;transform-style:preserve-3d;
-  background-image:radial-gradient(circle at 34% 28%,#a4a8a3,#4a4d4a 52%,#161817 86%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='r'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045 0.09' numOctaves='4' seed='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.30 0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23r)' opacity='0.85'/%3E%3C/svg%3E");
-  background-blend-mode:normal,multiply;
-  box-shadow:inset 0 2px 5px rgba(255,255,255,.22),0 5px 12px rgba(0,0,0,.65)}
-/* 法兰螺栓：金属圆头，贴在法兰环圆柱面上 */
-.flange-bolt{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;
-  background:radial-gradient(circle at 36% 30%,#d4d8d2,#7c807a 45%,#2c2f2c 82%);
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.5)}
 /* 装置容器 */
 .fleet-device{position:absolute;pointer-events:auto;transform-style:preserve-3d}
 
@@ -219,6 +209,13 @@ input:focus,select:focus{border-color:var(--brass)}
 .block-head span{color:var(--ink-dim);font-size:12px;letter-spacing:.5px}
 
 /* 面板：摊在桌上的羊皮纸 */
+.paper-panel{position:relative}
+.paper-panel::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  box-shadow:inset 0 0 46px rgba(84,60,26,.20),inset 0 0 6px rgba(84,60,26,.12)}
+.paper-panel::after{content:"";position:absolute;top:0;right:0;width:30px;height:30px;pointer-events:none;z-index:2;
+  background:linear-gradient(225deg,var(--steel-dark) 0 49%,rgba(0,0,0,.22) 50%,#c9ba94 51%,#efe5c6 72%,#b7a682 100%);
+  border-radius:0 0 0 8px;box-shadow:-2px 2px 5px rgba(0,0,0,.20)}
+.dialog.paper-panel::after{display:none}
 .paper-panel{background-color:var(--paper);background-image:var(--tex-paper);background-blend-mode:multiply;
   color:var(--paper-ink);border:1px solid #8a7a5a;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 0 0 4px rgba(120,95,55,.08)}
 
