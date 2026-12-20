@@ -69,13 +69,36 @@ function deckSizeOf(obj){ let n=0; for(const k in obj)n+=obj[k]; return n; }
 function hqCount(){ let n=0; for(const id in deck.cards){const c=byId[id]; if(c&&tr('CardType',c.type)==='总部')n+=deck.cards[id];} return n; }
 function allowedFactions(){ return new Set([deck.main,deck.ally,DECK_RULE.neutral].filter(Boolean)); }
 
+/* 作弊模式：卡池含全部卡牌（含衍生牌），同一张牌可放超过 4 张（总部也可多张）；
+   卡组总数仍受 40 张限制。 */
+let cheat=false;
+try{cheat=localStorage.getItem('kards_deck_cheat')==='1';}catch(e){}
+function applyCheatUI(){
+  const box=$('dcheat'); if(!box)return;
+  box.checked=cheat;
+  const note=$('dcheatNote'); if(note)note.hidden=!cheat;
+  document.body.classList.toggle('cheat-on',cheat);
+  const t=$('deckRules');
+  if(t)t.textContent=cheat?'作弊模式：单张牌可放超过 4 张、可用衍生牌（卡组仍需 40 张）'
+    :'官方规则：恰好 40 张 · 单卡上限 4 张 · 总部限 1 张 · 主阵营 + 盟军 + 中立';
+}
+function setCheat(on){
+  cheat=!!on;
+  try{localStorage.setItem('kards_deck_cheat',cheat?'1':'0');}catch(e){}
+  applyCheatUI(); refreshPool();
+  $('dmsg').textContent=cheat?'作弊模式已开启：同一张牌可放超过 4 张，也能使用衍生牌。':'作弊模式已关闭：恢复官方规则。';
+}
+
 function addCard(id){
   const c=byId[id]; if(!c)return;
   const msg=m=>{$('dmsg').textContent=m;setTimeout(()=>{if($('dmsg').textContent===m)$('dmsg').textContent='';},2500);};
-  if(!allowedFactions().has(c.faction)){msg('这张牌不属于主阵营 / 盟军 / 中立，不能加入。');return false;}
+  /* 卡组总张数始终受 40 张限制 */
   if(deckSize()>=DECK_RULE.size){msg('卡组已满 40 张。');return false;}
-  if(tr('CardType',c.type)==='总部'&&hqCount()>=DECK_RULE.maxHQ){msg('总部只能带 1 张。');return false;}
-  if((deck.cards[id]||0)>=DECK_RULE.maxCopies){msg('单卡上限 4 张。');return false;}
+  if(!cheat){
+    if(!allowedFactions().has(c.faction)){msg('这张牌不属于主阵营 / 盟军 / 中立，不能加入。');return false;}
+    if(tr('CardType',c.type)==='总部'&&hqCount()>=DECK_RULE.maxHQ){msg('总部只能带 1 张。');return false;}
+    if((deck.cards[id]||0)>=DECK_RULE.maxCopies){msg('单卡上限 4 张。');return false;}
+  }
   deck.cards[id]=(deck.cards[id]||0)+1;
   renderDeck();renderPoolRow(id);
   return true;
@@ -93,11 +116,15 @@ function refreshPool(){
   const fSel=$('dfaction').value, tSel=$('dtype').value, cSel=$('dcost').value;
   pool=cards.filter(c=>{
     const ft=tr('Faction',c.faction), ct=tr('CardType',c.type);
-    if(!DECK_RULE.majors.includes(c.faction)&&c.faction!==DECK_RULE.neutral&&!(DECK_RULE.minors.includes(c.faction)&&allowed.has(c.faction)))return false;
-    if(fSel==='allowed'&&!allowed.has(c.faction))return false;
-    if(fSel==='main'&&c.faction!==deck.main)return false;
-    if(fSel==='ally'&&(!deck.ally||c.faction!==deck.ally))return false;
-    if(fSel==='Neutral'&&c.faction!==DECK_RULE.neutral)return false;
+    if(!cheat){
+      /* 衍生牌（只能被生成）不能进卡组；作弊模式除外 */
+      if(typeof isDerived==='function'&&isDerived(c))return false;
+      if(!DECK_RULE.majors.includes(c.faction)&&c.faction!==DECK_RULE.neutral&&!(DECK_RULE.minors.includes(c.faction)&&allowed.has(c.faction)))return false;
+      if(fSel==='allowed'&&!allowed.has(c.faction))return false;
+      if(fSel==='main'&&c.faction!==deck.main)return false;
+      if(fSel==='ally'&&(!deck.ally||c.faction!==deck.ally))return false;
+      if(fSel==='Neutral'&&c.faction!==DECK_RULE.neutral)return false;
+    }
     if(tSel==='总部'){if(ct!=='总部')return false;}
     else{if(ct==='总部')return false; if(tSel&&ct!==tSel)return false;}
     if(cSel&&(cSel==='8'?COST(c.cost)<8:COST(c.cost)!==+cSel))return false;
@@ -149,9 +176,10 @@ function renderDeck(){
   $('dcount').textContent=deckSize();
   $('dname').value=deck.name;
   const msg=[];
+  if(cheat)msg.push('作弊模式');
   if(deckSize()>DECK_RULE.size)msg.push('超出 '+ (deckSize()-DECK_RULE.size)+' 张');
   if(deckSize()===DECK_RULE.size)msg.push('已满 40 张');
-  if(hqCount()>DECK_RULE.maxHQ)msg.push('总部超限');
+  if(!cheat&&hqCount()>DECK_RULE.maxHQ)msg.push('总部超限');
   $('dcountMsg').textContent=msg.join(' · ');
   $('dcount').style.color=deckSize()===DECK_RULE.size&&hqCount()<=DECK_RULE.maxHQ?'#4a6b2f':(deckSize()>DECK_RULE.size?'#a03325':'#2a2419');
 
@@ -338,6 +366,10 @@ document.addEventListener('DOMContentLoaded',()=>{
   };
   $('dnew').onclick=()=>{deck={id:null,name:'我的新卡组',main:deck.main,ally:'',cards:{}};syncFactionSelects();refreshPool();renderDeck();$('dmsg').textContent='已新建卡组';};
   $('dclear').onclick=()=>{deck.cards={};renderDeck();$('dmsg').textContent='已清空当前卡组';};
+
+  const cheatBox=$('dcheat');
+  if(cheatBox)cheatBox.onchange=e=>setCheat(e.target.checked);
+  applyCheatUI();
 
   cardsReady.then(()=>{
     syncFactionSelects();

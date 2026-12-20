@@ -18,7 +18,7 @@
       '卡面全部取自 KARDS 真实卡图。',
     start: function (st, hud, say) {
       var level = 'normal';
-      var timer = null, done = false;
+      var timer = null, done = false, gen = 0;
 
       st.innerHTML =
         '<div class="timerbar" id="mBar"><i style="width:100%"></i></div>' +
@@ -47,11 +47,21 @@
         done = false;
         var c = LEVELS[level];
         var picks = KG.pick(KG.pool(), c.pairs);
+        grid.className = 'mem-grid' + (level === 'easy' ? ' easy' : level === 'hard' ? ' hard' : '');
+        grid.innerHTML = '<div class="pool-loading">卡面加载中…</div>';
+        /* 先把本局要翻的卡图全部预加载完，再开局 —— 否则翻开瞬间是空白卡面 */
+        var myGen = ++gen;
+        KG.preload(picks.map(function (k) { return k.img; }), function () {
+          if (myGen !== gen) return;      /* 期间已切换难度，丢弃这次预加载 */
+          startRound(c, picks);
+        });
+      }
+
+      function startRound(c, picks) {
         var deck = picks.concat(picks);
         KG.shuffle(deck);
-        grid.className = 'mem-grid' + (level === 'easy' ? ' easy' : level === 'hard' ? ' hard' : '');
         grid.innerHTML = '';
-        var open = [], matched = 0, moves = 0, combo = 0, best = 0, score = 0, lock = false;
+        var open = [], matched = 0, moves = 0, combo = 0, best = 0, score = 0;
         var left = c.time;
 
         deck.forEach(function (card) {
@@ -62,7 +72,7 @@
           var front = document.createElement('div');
           front.className = 'mem-face mem-front';
           var img = document.createElement('img');
-          img.src = card.img; img.alt = card.name || ''; img.loading = 'lazy';
+          img.src = card.img; img.alt = card.name || ''; img.loading = 'eager';
           front.appendChild(img);
           cell.appendChild(back); cell.appendChild(front);
           cell.dataset.cid = card.id;
@@ -81,19 +91,21 @@
         }
 
         function flip(cell, card) {
-          if (lock || done) return;
+          if (done) return;
           if (cell.classList.contains('flip') || cell.classList.contains('matched')) return;
           cell.classList.add('flip');
           open.push({ cell: cell, c: card });
           if (open.length < 2) { stat(); return; }
           moves++; stat();
-          if (open[0].c.id === open[1].c.id) {
-            open.forEach(function (o) { o.cell.classList.add('matched'); });
+          var a = open[0], b = open[1];
+          open = [];                       /* 立刻释放，任何时候都能继续翻牌 */
+          if (a.c.id === b.c.id) {
+            a.cell.classList.add('matched');
+            b.cell.classList.add('matched');
             matched++;
             combo++;
             best = Math.max(best, combo);
             score += 10 + combo * 5;
-            open = [];
             stat();
             say('配对成功！连击 ' + combo + '（+' + (10 + combo * 5) + ' 分）', 'good');
             if (matched >= c.pairs) {
@@ -104,11 +116,12 @@
               KG.clearTimer(timer); timer = null;
             }
           } else {
-            lock = true; combo = 0; stat();
+            combo = 0; stat();
+            /* 不匹配的两张 0.55 秒后自动翻回；期间玩家可以接着翻别的牌 */
             setTimeout(function () {
-              open.forEach(function (o) { o.cell.classList.remove('flip'); });
-              open = []; lock = false;
-            }, 780);
+              a.cell.classList.remove('flip');
+              b.cell.classList.remove('flip');
+            }, 550);
           }
         }
 

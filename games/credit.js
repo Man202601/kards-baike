@@ -12,7 +12,7 @@
       '凑满即过关进入下一轮（目标逐轮升高）。点错导致超出目标会被拒绝并<b>扣 3 秒</b>，' +
       '可用「提示」看一张必属答案的卡（扣 10 秒）。共 5 轮，剩余时间与过关数决定总分。',
     start: function (st, hud, say) {
-      var round = 0, left = TOTAL_TIME, score = 0, picked = [], cards = [], tk = null, over = false;
+      var round = 0, left = TOTAL_TIME, score = 0, picked = [], cards = [], tk = null, over = false, curTarget = 8;
 
       st.innerHTML =
         '<div class="timerbar" id="cTimer"><i style="width:100%"></i></div>' +
@@ -34,14 +34,48 @@
       function target() { return 8 + round; }
       function sum() { return picked.reduce(function (s, c) { return s + KG.cost(c); }, 0); }
 
+      /* 生成一轮的 6 张牌：**先定出可行解，再把它与其余随机牌凑成 6 张**，
+         这样每一轮都保证目标可达，不会出现"怎么点都凑不出"的死局。
+         计划目标仍按 8→12 逐轮升高；若该目标在当前卡池下确实无解，
+         自动退到邻近的可达目标，保证可通关。 */
+      function buildRound() {
+        var want = target(), pool = KG.pool();
+        var sample = KG.pick(pool, Math.min(pool.length, 40));
+        var sol = KG.subsetSum(sample, want), t = want, i;
+        if (!sol) {
+          for (var d = 1; d <= 3 && !sol; d++) {
+            sol = KG.subsetSum(sample, want - d);
+            if (sol) { t = want - d; break; }
+            sol = KG.subsetSum(sample, want + d);
+            if (sol) { t = want + d; break; }
+          }
+        }
+        if (!sol || !sol.length) {              // 极端兜底：单张牌恰好等于目标
+          var ones = sample.filter(function (c) { return KG.cost(c) > 0; });
+          if (!ones.length) ones = sample;
+          sol = [ones[0]]; t = KG.cost(sol[0]);
+        }
+        var cards = sol.slice(), used = {};
+        cards.forEach(function (c) { used[c.id] = 1; });
+        var extra = KG.shuffle(sample.filter(function (c) { return !used[c.id]; }));
+        for (i = 0; i < extra.length && cards.length < 6; i++) cards.push(extra[i]);
+        if (cards.length < 6) {
+          var more = KG.shuffle(pool.filter(function (c) { return !used[c.id]; }));
+          for (var j = 0; j < more.length && cards.length < 6; j++) cards.push(more[j]);
+        }
+        return { cards: KG.shuffle(cards), t: t };
+      }
+
       function newRound() {
         round++;
         if (round > ROUNDS) { finish(); return; }
         picked = [];
-        cards = KG.pick(KG.pool(), 6);
-        targetEl.textContent = target();
+        var r = buildRound();
+        cards = r.cards;
+        curTarget = r.t;
+        targetEl.textContent = curTarget;
         draw();
-        say('第 ' + round + ' 轮：凑出 ' + target() + ' 点指挥点。');
+        say('第 ' + round + ' 轮：凑出 ' + curTarget + ' 点指挥点。');
       }
 
       function draw() {
@@ -65,13 +99,13 @@
           pickedEl.appendChild(d);
         });
         st.querySelector('#cScore').innerHTML =
-          '当前合计 <b>' + sum() + '</b> / ' + target() + '　已过关 <b>' + (round - 1) + '</b>/' + ROUNDS + '　得分 <b>' + score + '</b>';
+          '当前合计 <b>' + sum() + '</b> / ' + curTarget + '　已过关 <b>' + (round - 1) + '</b>/' + ROUNDS + '　得分 <b>' + score + '</b>';
       }
 
       function tap(c, el) {
         if (over) return;
         if (picked.some(function (p) { return p.id === c.id; })) return;
-        if (sum() + KG.cost(c) > target()) {
+        if (sum() + KG.cost(c) > curTarget) {
           left = Math.max(0, left - 3);
           say('超出目标了（-' + 3 + ' 秒）', 'bad');
           return;
@@ -79,7 +113,7 @@
         picked.push(c);
         el.classList.add('sel');
         draw();
-        if (sum() === target()) {
+        if (sum() === curTarget) {
           score += 100 + Math.max(0, Math.round(left / 3));
           say('过关！本轮 +' + (100 + Math.max(0, Math.round(left / 3))) + ' 分', 'good');
           setTimeout(function () { if (!over) newRound(); }, 700);
@@ -88,17 +122,9 @@
 
       function hint() {
         if (over) return;
-        /* 找一个可行解：随机尝试找到子集和 == 目标 */
-        var need = target(), sol = null;
-        for (var t = 0; t < 400 && !sol; t++) {
-          var sub = KG.shuffle(cards.slice());
-          var s = 0, acc = [];
-          for (var i = 0; i < sub.length; i++) {
-            if (s + KG.cost(sub[i]) <= need) { s += KG.cost(sub[i]); acc.push(sub[i]); }
-          }
-          if (s === need) sol = acc;
-        }
-        if (!sol) { say('这一轮似乎无解，换个思路试试', 'bad'); return; }
+        /* 用子集和求解器找一组可行解（本轮由生成逻辑保证必定有解） */
+        var sol = KG.subsetSum(cards, curTarget);
+        if (!sol || !sol.length) { say('这一轮似乎无解，换个思路试试', 'bad'); return; }
         left = Math.max(0, left - 10);
         var h = sol[0];
         say('提示：这张「' + (h.name || h.title) + '」是答案的一部分（-10 秒）');

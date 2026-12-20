@@ -7,13 +7,12 @@
   var G = window.KG_GAMES = window.KG_GAMES || {};
 
   var LIMIT_TIME = 90, MAX_CARDS = 8, BUDGET = 24, ROUNDS = 3;
-  var RARITY_BONUS = { Standard: 0, Restricted: 2, Elite: 4, Special: 6 };
+  /* 数据里的稀有度取值是 Standard / Limited / Elite / Special（不是 Restricted！） */
+  var RARITY_BONUS = { Standard: 0, Limited: 2, Elite: 4, Special: 6 };
 
   function rarityOf(c) {
     var r = (c.rarity || 'Standard');
-    if (r === 'Special') return 'Special';
-    if (r === 'Elite') return 'Elite';
-    if (r === 'Restricted') return 'Restricted';
+    if (r === 'Special' || r === 'Elite' || r === 'Limited') return r;
     return 'Standard';
   }
 

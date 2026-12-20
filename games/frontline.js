@@ -1,5 +1,7 @@
 /* games/frontline.js — 前线对决 Frontline Duel
-   还原 KARDS 核心机制：指挥点槽、三条战线、前线争夺、溢出伤害、直扑总部 */
+   还原 KARDS 核心机制：指挥点槽、前线争夺、溢出伤害、直扑总部
+   战场结构（与官方一致）：敌方支援阵线（含敌方总部） → 前线 → 我方支援阵线（含我方总部）
+   即：一条敌方支援阵线 + 一条前线 + 一条友方支援阵线，双方总部都站在各自的支援阵线上 */
 (function () {
   'use strict';
   var KG = window.KG;
@@ -9,30 +11,31 @@
 
   G.frontline = {
     help: '规则：还原 KARDS 的<b>前线</b>机制。' +
-      '你与 AI 各有 30 点血量的<b>总部</b>、两条支援线和一条前线。每回合获得<b>指挥点槽</b>（最多 8），' +
-      '指挥点 = 槽数。行动：<b>出牌</b>（手牌 → 你的支援线/前线空位，费用即指挥点）、' +
-      '<b>前进</b>（支援线单位 → 前线，花 1 点）、<b>攻击</b>（前线单位打敌方前线单位，' +
+      '战场共三条线：<b>敌方支援阵线</b>（敌方总部站在上面）— <b>前线</b> — <b>我方支援阵线</b>（我方总部站在上面）。' +
+      '双方总部各 30 点血量，都位于自己的支援阵线上。每回合获得<b>指挥点槽</b>（最多 8），' +
+      '指挥点 = 槽数。行动：<b>出牌</b>（手牌 → 你的支援阵线/前线，费用即指挥点）、' +
+      '<b>前进</b>（支援阵线单位 → 前线，花 1 点）、<b>攻击</b>（前线单位打敌方前线单位，' +
       '伤害 = 攻 − 防，溢出伤害打到总部；敌方前线为空则直击总部）。' +
       '每回合抽 1 张牌，牌库抽空后每次抽牌对自己的总部造成递增疲劳伤害。摧毁敌方总部即获胜。',
     start: function (st, hud, say) {
       var units = KG.pool().filter(function (c) { return c.type === 'Unit'; });
       var P = {
         hq: HQ_HP, slots: 1, kredits: 1, deck: KG.shuffle(KG.pick(units, 34)),
-        hand: [], support: [[], []], front: [], fatigue: 0, sel: null, selType: ''
+        hand: [], support: [], front: [], fatigue: 0, sel: null, selType: ''
       };
       var A = {
         hq: HQ_HP, slots: 1, kredits: 1, deck: KG.shuffle(KG.pick(units, 34)),
-        hand: [], support: [[], []], front: [], fatigue: 0
+        hand: [], support: [], front: [], fatigue: 0
       };
       var myTurn = true, over = false, log = [];
 
       st.innerHTML =
         '<div class="fl-wrap">' +
-        '<div class="fl-row foe"><div class="fl-label">敌方总部</div><div class="fl-hq"><span class="hq-hp" id="aHq">30</span></div><div class="fl-slots" id="aHand"></div></div>' +
-        '<div class="fl-row foe"><div class="fl-label">敌方支援</div><div class="fl-slots" id="aSup"></div></div>' +
-        '<div class="fl-row front"><div class="fl-label">前线</div><div class="fl-slots" id="pFront"></div><div class="fl-div"></div><div class="fl-slots" id="aFront"></div></div>' +
-        '<div class="fl-row mine"><div class="fl-label">我方支援</div><div class="fl-slots" id="pSup"></div></div>' +
-        '<div class="fl-row mine"><div class="fl-label">我方总部</div><div class="fl-hq"><span class="hq-hp" id="pHq">30</span></div><div class="fl-slots" id="pHand"></div></div>' +
+        '<div class="fl-row foe handrow"><div class="fl-label">敌方手牌</div><div class="fl-slots" id="aHand"></div></div>' +
+        '<div class="fl-row foe"><div class="fl-label">敌方支援阵线</div><div class="fl-hq"><span class="hq-hp" id="aHq">30</span></div><div class="fl-slots" id="aSup"></div></div>' +
+        '<div class="fl-row front"><div class="fl-label">前线</div><div class="fl-slots" id="aFront"></div><div class="fl-div"></div><div class="fl-slots" id="pFront"></div></div>' +
+        '<div class="fl-row mine"><div class="fl-label">我方支援阵线</div><div class="fl-slots" id="pSup"></div><div class="fl-hq"><span class="hq-hp" id="pHq">30</span></div></div>' +
+        '<div class="fl-row mine handrow"><div class="fl-label">我方手牌</div><div class="fl-slots" id="pHand"></div></div>' +
         '</div>' +
         '<div class="fl-actions" id="pActs"></div>' +
         '<div class="fl-log" id="pLog"></div>';
@@ -72,6 +75,14 @@
         return false;
       }
 
+      /* 敌方手牌只显示卡背数量（不暴露卡面） */
+      function backEl() {
+        var el = document.createElement('div');
+        el.className = 'kcard small kback';
+        el.innerHTML = '<span>K</span>';
+        return el;
+      }
+
       function unitEl(c, side, idx, where) {
         var el = KG.cardEl(c, { playable: true, small: true });
         el.classList.add('fl-unit');
@@ -96,13 +107,11 @@
         els.pHq.className = 'hq-hp' + (P.hq <= 10 ? ' low' : '');
         els.aHand.innerHTML = '';
         els.pHand.innerHTML = '';
-        A.hand.forEach(function (c) { els.aHand.appendChild(unitEl(c, 'ai', 0, 'hand')); });
+        for (var hi = 0; hi < A.hand.length; hi++) els.aHand.appendChild(backEl());
         P.hand.forEach(function (c) { els.pHand.appendChild(unitEl(c, 'me', 0, 'hand')); });
         els.aSup.innerHTML = ''; els.pSup.innerHTML = '';
-        [0, 1].forEach(function (i) {
-          A.support[i].forEach(function (c, j) { els.aSup.appendChild(unitEl(c, 'ai', j, 'sup')); });
-          P.support[i].forEach(function (c, j) { els.pSup.appendChild(unitEl(c, 'me', j, 'sup')); });
-        });
+        A.support.forEach(function (c, j) { els.aSup.appendChild(unitEl(c, 'ai', j, 'sup')); });
+        P.support.forEach(function (c, j) { els.pSup.appendChild(unitEl(c, 'me', j, 'sup')); });
         els.aFront.innerHTML = ''; els.pFront.innerHTML = '';
         A.front.forEach(function (c, j) { els.aFront.appendChild(unitEl(c, 'ai', j, 'front')); });
         P.front.forEach(function (c, j) { els.pFront.appendChild(unitEl(c, 'me', j, 'front')); });
@@ -118,8 +127,7 @@
           if (P.sel && P.selType === 'hand') {
             var c = P.sel.c;
             var canFront = P.front.length < FRONT_SLOTS;
-            act('出牌到支援线 1', function () { play(c, 0); });
-            act('出牌到支援线 2', function () { play(c, 1); });
+            act('出牌到支援阵线', function () { play(c); });
             if (canFront) act('直接上前线', function () { playFront(c); });
           }
           if (P.sel && P.selType === 'sup') {
@@ -136,11 +144,12 @@
           '总部 我 <b>' + Math.max(0, P.hq) + '</b> / 敌 <b>' + Math.max(0, A.hq) + '</b>';
       }
 
-      function play(c, line) {
+      function play(c) {
         if (P.kredits < KG.cost(c)) { say('指挥点不足（需要 ' + KG.cost(c) + ' 点）', 'bad'); return; }
+        if (P.support.length >= SUPPORT_SLOTS) { say('支援阵线已满（' + SUPPORT_SLOTS + ' 个位置）', 'bad'); return; }
         P.kredits -= KG.cost(c);
         P.hand.splice(P.hand.indexOf(c), 1);
-        P.support[line].push(c);
+        P.support.push(c);
         L('我方打出 ' + (c.name || c.title) + '（' + KG.cost(c) + ' 点）', 'hi');
         P.sel = null; P.selType = '';
         draw();
@@ -159,8 +168,8 @@
         if (!P.sel || P.selType !== 'sup') return;
         if (P.kredits < 1) { say('指挥点不足（需 1 点前进）', 'bad'); return; }
         if (P.front.length >= FRONT_SLOTS) { say('前线已满', 'bad'); return; }
-        var c = P.sel.c, line = P.sel.idx;
-        var arr = P.support[line];
+        var c = P.sel.c;
+        var arr = P.support;
         arr.splice(arr.indexOf(c), 1);
         P.front.push(c);
         P.kredits -= 1;
@@ -210,19 +219,16 @@
             A.kredits -= KG.cost(best);
             A.hand.splice(A.hand.indexOf(best), 1);
             if (A.front.length < FRONT_SLOTS && Math.random() < 0.35) A.front.push(best);
-            else A.support[A.support[0].length < SUPPORT_SLOTS ? 0 : 1].push(best);
+            else if (A.support.length < SUPPORT_SLOTS) A.support.push(best);
+            else A.front.push(best);
             L('敌方打出 ' + (best.name || best.title), 'foe');
             continue;
           }
-          if (A.kredits >= 1 && A.front.length < FRONT_SLOTS) {
-            var from = -1;
-            for (var i = 0; i < 2; i++) if (A.support[i].length && from < 0) from = i;
-            if (from >= 0) {
-              var u = A.support[from].shift();
-              A.front.push(u); A.kredits -= 1;
-              L('敌方 ' + (u.name || u.title) + ' 推进到前线', 'foe');
-              continue;
-            }
+          if (A.kredits >= 1 && A.front.length < FRONT_SLOTS && A.support.length) {
+            var u = A.support.shift();
+            A.front.push(u); A.kredits -= 1;
+            L('敌方 ' + (u.name || u.title) + ' 推进到前线', 'foe');
+            continue;
           }
           break;
         }
@@ -255,7 +261,7 @@
       /* 开局 */
       drawCard(P); drawCard(P); drawCard(A); drawCard(A);
       L('战斗开始：摧毁敌方总部（30 点）', 'hi');
-      say('你的回合！先点手牌，再点按钮出牌；点支援线单位可推进，点前线单位可攻击。');
+      say('你的回合！先点手牌，再点按钮出牌；点支援阵线单位可推进到前线，点前线单位可攻击。');
       draw();
     }
   };

@@ -542,3 +542,15 @@ body.side-collapsed .home-topbar{padding-left:46px}
   .home-hero{padding:34px 0 6px}
   .home-hero h1{font-size:28px}
 }
+
+/* ===== 构筑器：作弊模式 ===== */
+.pool-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 0 6px}
+.cheat-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-dim);letter-spacing:1px;
+  cursor:pointer;user-select:none;padding:3px 8px;border:1px dashed var(--line-2);border-radius:4px}
+.cheat-toggle input{width:14px;height:14px;cursor:pointer;accent-color:#c9a54a}
+.cheat-toggle b{color:var(--brass)}
+.cheat-toggle:hover{background:rgba(201,165,74,.10)}
+.cheat-note{margin:2px 0 10px;padding:8px 11px;font-size:12px;line-height:1.7;color:#e8c25a;
+  border:1px solid var(--brass-dim);background:rgba(120,94,40,.14)}
+.cheat-note b{color:#f2d489}
+body.cheat-on .pool-panel{border-color:var(--brass-dim)}
