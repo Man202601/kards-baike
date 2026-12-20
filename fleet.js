@@ -265,8 +265,11 @@
     function jog(x0,x1,y,r,base,R,off,side){
       R=R||26;
       var s=(x1>x0)?1:-1;
+      var hlen=Math.abs(x1-x0)-2*R;             // 水平段净长（必须 ≥ 0，否则弯头失效）
+      if(hlen<4){ R=Math.max(8,Math.floor(Math.abs(x1-x0)/2)-2); hlen=Math.abs(x1-x0)-2*R; }
+      if(hlen<2) hlen=2;
       return bend(x0+s*R,y-R,r,R,base,s>0?'TR':'TL',side)+
-             Hp((x0+s*R+x1-s*R)/2,y,Math.abs(x1-x0)-2*R+4,r,base,false,off)+
+             Hp((x0+s*R+x1-s*R)/2,y,hlen+4,r,base,false,off)+
              bend(x1-s*R,y+R,r,R,base,s>0?'BL':'BR',side);
     }
     // 向上折版本：末端竖管从弯头向上走（压力表下侧接入表背）
@@ -293,24 +296,37 @@
       var OX=window.innerWidth*0.5, OY=window.innerHeight*0.46, k=1100/(1100-z);
       return [Math.round(OX+(x-OX)/k), Math.round(OY+(y-OY)/k)];
     }
-    /* 立柱装配：整体倾斜（参考图非垂直）、沿法线离墙（高于桌面感）、法兰规律等距分布 */
+    /* 立柱装配：整体倾斜（参考图非垂直）、沿法线离墙（高于桌面感）、法兰规律等距分布。
+       竖直段严格覆盖目标区间：top=段中点 + margin-top:-段长/2（避免重复减半导致整段错位） */
     function pipeColumn(x,dir,tilt,withBend){
       var r=20, R=25, out='';
-      /* 法兰：沿柱高等距（规律分布） */
-      var n=Math.max(4,Math.round((H-120)/150)), y0=Math.round(H*0.06), y1=Math.round(H*0.94);
-      var step=(y1-y0)/(n-1), off=dir<0?18:-18;
-      for(var i=0;i<n;i++){ out+=flangeHTML(0,Math.round(y0+step*i),off); }
+      var off=dir<0?18:-18;
+      function seg(cx,top,bot){
+        var len=bot-top, mid=(top+bot)/2;
+        return '<div class="pipe3" style="left:'+cx+'px;top:'+mid+'px;width:'+(2*r)+'px;height:'+len+'px;'+
+               'margin-left:'+(-r)+'px;margin-top:'+(-len/2)+'px;'+
+               pipeMat(cx-r,mid-len/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
+      }
       if(withBend){
-        /* 左柱：明确折弯一段（先直后外拐再直），像参考图那样有明显弯折 */
-        var yB=Math.round(H*0.44), jogOut=38*dir;
-        out+='<div class="pipe3" style="left:0px;top:-40px;width:'+(2*r)+'px;height:'+(yB+40)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(yB+40)/2)+'px;'+
-             pipeMat(-r,-(yB+40)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
-        out+=jog(0,jogOut,yB,r,PIPE_BASE,30,off,dir);
-        out+='<div class="pipe3" style="left:'+jogOut+'px;top:'+(yB-14)+'px;width:'+(2*r)+'px;height:'+(H+40-yB)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+40-yB)/2)+'px;'+
-             pipeMat(jogOut-r,(yB-14)-(H+40-yB)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
+        /* 左柱：明确折弯一段（先直 → 外拐 → 再直），拐距必须 > 2R 否则弯头几何失效 */
+        var yB=Math.round(H*0.44), jogOut=46*dir, JR=21;
+        /* 卡箍：上下两段各自沿本段轴线等距分布 */
+        var nUp=3, nDn=3;
+        for(var i=0;i<nUp;i++){
+          var yu=Math.round(H*0.07+(yB-40-H*0.07)*i/(nUp-1||1));
+          out+=flangeHTML(0,yu,off);
+        }
+        for(var j=0;j<nDn;j++){
+          var yd=Math.round(yB+50+(H*0.93-(yB+50))*j/(nDn-1||1));
+          out+=flangeHTML(jogOut,yd,off);
+        }
+        out+=seg(0,-40,yB+40);
+        out+=jog(0,jogOut,yB,r,PIPE_BASE,JR,off,dir);
+        out+=seg(jogOut,yB-40,H+40);
       }else{
-        out+='<div class="pipe3" style="left:0px;top:-40px;width:'+(2*r)+'px;height:'+(H+80)+'px;margin-left:'+(-r)+'px;margin-top:'+(-(H+80)/2)+'px;'+
-             pipeMat(-r,-(H+80)/2,PIPE_BASE,off)+'box-shadow:0 0 26px rgba(0,0,0,.5)"></div>';
+        var n=6, y0=Math.round(H*0.06), y1=Math.round(H*0.94), step=(y1-y0)/(n-1);
+        for(var k=0;k<n;k++){ out+=flangeHTML(0,Math.round(y0+step*k),off); }
+        out+=seg(0,-40,H+40);
       }
       /* 装配组：倾斜 + 抬离墙面（translateZ）→ 明显高于桌面 */
       var pc=perspPos(x,0,28);
