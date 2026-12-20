@@ -210,8 +210,8 @@
       var R=26, H=17;
       var left=x-R, top=y-H/2;
       var collar='<div class="pipe3" style="left:'+left+'px;top:'+top+'px;width:'+(2*R)+'px;height:'+H+'px;'+
-        pipeMat(left,top,PIPE_BASE+10,off)+
-        'border-radius:5px;box-shadow:inset 0 1px 1px rgba(255,255,255,.16),inset 0 -2px 3px rgba(0,0,0,.18),'+
+        pipeMat(left,top,PIPE_BASE+7,off)+
+        'border-radius:5px;box-shadow:inset 0 1px 0 rgba(255,255,255,.10),'+
         '0 4px 9px rgba(0,0,0,.5)"></div>';
       /* 螺钉：正面 5 颗六角头，围绕管道成环排列，轴向与管道一致（朝观众凸出） */
       var rx=18, ry=5.4, heads=[], shadows=[];
@@ -220,7 +220,7 @@
         var bx=x+rx*Math.cos(ang), by=y+ry*Math.sin(ang);
         var px=((bx-(x-R))/(2*R)*100).toFixed(1)+'%';
         var py=((by-(y-H/2))/H*100).toFixed(1)+'%';
-        heads.push('radial-gradient(circle 2.9px at '+px+' '+py+',#d2d7cf 0 28%,#93988f 50%,#4d514a 74%,#262923 82%,transparent 86%)');
+        heads.push('radial-gradient(circle 2.9px at '+px+' '+py+',#c6cbc3 0 30%,#8a8f88 52%,#484c46 74%,#252822 82%,transparent 86%)');
         shadows.push('radial-gradient(circle 4.4px at '+px+' '+py+',rgba(0,0,0,.55) 0 42%,rgba(0,0,0,0) 68%)');
       });
       var bolts='<div class="pipe3" style="left:'+(x-R)+'px;top:'+(y-H/2)+'px;width:'+(2*R)+'px;height:'+H+'px;'+
@@ -241,11 +241,11 @@
       else { mx='100%'; my='100%'; left=cx-D; top=cy-D; }
       var cross='radial-gradient(circle '+D+'px at '+mx+' '+my+','+
         'rgba(0,0,0,0) '+(R-r-1)+'px,'+
-        shadeColor(base,0.74)+' '+(R-r)+'px,'+
-        shadeColor(base,0.96)+' '+(R-r+3)+'px,'+
-        shadeColor(base,1.05)+' '+(R+1)+'px,'+
-        shadeColor(base,0.88)+' '+(R+5)+'px,'+
-        shadeColor(base,0.72)+' '+(R+r)+'px,'+
+        shadeColor(base,0.84)+' '+(R-r)+'px,'+
+        shadeColor(base,0.98)+' '+(R-r+3)+'px,'+
+        shadeColor(base,1.06)+' '+(R+1)+'px,'+
+        shadeColor(base,0.89)+' '+(R+5)+'px,'+
+        shadeColor(base,0.74)+' '+(R+r)+'px,'+
         'rgba(0,0,0,0) '+(R+r+1)+'px)';
       var m1='radial-gradient(circle '+D+'px at '+mx+' '+my+',transparent 0 '+(R-r)+'px,#000 '+(R-r+1)+'px)';
       var m2='radial-gradient(circle '+D+'px at '+mx+' '+my+',#000 0 '+(R+r)+'px,transparent '+(R+r+1)+'px)';
