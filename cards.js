@@ -18,14 +18,21 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)guardCards
 window.addEventListener('online',()=>{if(navigator.onLine)guardCards();});
 
 function initFilters(){
+  /* 数据键是小写（faction/type/set），翻译表键是首字母大写（Faction/CardType/CardSet），需映射 */
+  const KEYS={Faction:'faction',CardType:'type',CardSet:'set'};
   const fill=(id,field)=>{
     const el=document.getElementById(id);
     [...el.querySelectorAll('option:not([value=""])')].forEach(o=>o.remove());
-    [...new Set(cards.map(c=>tr(field,c[field])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh')).forEach(v=>{
+    [...new Set(cards.map(c=>tr(field,c[KEYS[field]]||c[field])).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh')).forEach(v=>{
       const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o);
     });
   };
   fill('faction','Faction');fill('type','CardType');fill('set','CardSet');
+  /* 主页阵营入口：cards.html?faction=Germany 预筛选 */
+  try{
+    const qp=new URLSearchParams(location.search).get('faction');
+    if(qp){const v=tr('Faction',qp);if(v)document.getElementById('faction').value=v;}
+  }catch(e){}
   ['q','faction','type','set','sort'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{page=1;apply();}));
   document.getElementById('clear').onclick=()=>{['q','faction','type','set'].forEach(id=>document.getElementById(id).value='');page=1;apply();};
   document.getElementById('prevPage').onclick=()=>{if(page>1){page--;render();}};

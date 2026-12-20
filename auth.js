@@ -37,7 +37,8 @@ function initSideToggle() {
   btn.onclick = () => {
     apply(!collapsed());
     localStorage.setItem('kards_side_hidden', collapsed() ? '1' : '0');
-    window.dispatchEvent(new Event('resize')); // 通知 3D 场景按新布局重摆
+    window.dispatchEvent(new Event('resize')); // 立即重建 3D 场景
+    setTimeout(() => window.dispatchEvent(new Event('resize')), 260); // 伸缩动画结束后按最终宽度再重建
   };
   window.__updateSideToggle = vis => { btn.hidden = !vis; };
   window.__updateSideToggle(PAGE !== 'index');

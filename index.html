@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KARDS 卡牌百科</title>
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body data-page="index" data-fleet="on">
 
@@ -42,6 +42,16 @@
     <div class="side-foot"><span id="whoami"></span><button id="logoutBtn" class="ghost">退出</button></div>
   </aside>
   <div class="page">
+    <header class="home-topbar">
+      <nav>
+        <a class="on" href="index.html">主页</a>
+        <a href="cards.html">全卡牌图鉴</a>
+        <a href="deckbuilder.html">卡组构筑器</a>
+        <a href="ai.html">AI 百科</a>
+        <a href="news.html">资讯动态</a>
+      </nav>
+      <span class="ht-user" id="htUser"></span>
+    </header>
     <section class="home-hero">
       <div class="hero-badge">二战卡牌游戏 · 资料与构筑一站式站点</div>
       <h1>KARDS 卡牌百科</h1>
@@ -54,50 +64,101 @@
       </div>
       <div class="hero-scroll">向下滚动，探索全站 ▾</div>
     </section>
-    <section class="home-grid">
+    <div class="wrap">
+    <section class="home-quick">
       <a class="mod-card" href="deckbuilder.html">
         <div class="mod-tag">01 · 构筑</div>
         <h3>卡组构筑器</h3>
-        <p>40 张官方规则配卡：点击加卡、费用曲线与类型分布实时分析、多卡组保存管理、一键导入导出卡组代码。</p>
-        <span class="mod-go">进入构筑器 →</span>
+        <span class="mod-go">进入 →</span>
       </a>
       <a class="mod-card" href="cards.html">
         <div class="mod-tag">02 · 图鉴</div>
         <h3>全卡牌图鉴</h3>
-        <p>收录全部 1678 张卡牌：按阵营、类型、套装多维度筛选，关键词搜索，高清原画与完整属性详情。</p>
-        <span class="mod-go">进入图鉴 →</span>
+        <span class="mod-go">进入 →</span>
       </a>
       <a class="mod-card" href="ai.html">
         <div class="mod-tag">03 · 参谋</div>
         <h3>AI 百科</h3>
-        <p>用自然语言提问，AI 先实时联网检索 Kards Wiki 最新资料再作答，卡牌机制、词条、玩法随口可问。</p>
-        <span class="mod-go">前往 AI 百科 →</span>
+        <span class="mod-go">进入 →</span>
       </a>
       <a class="mod-card" href="news.html">
         <div class="mod-tag">04 · 情报</div>
         <h3>资讯动态</h3>
-        <p>来自 Kards Wiki 的玩法、教程与版本资料，按分类浏览，点开即读全文。</p>
-        <span class="mod-go">浏览资讯 →</span>
+        <span class="mod-go">进入 →</span>
       </a>
     </section>
 
-    <section class="home-sec">
-      <div class="block-head"><h2>精选卡牌</h2><span>历史上留名的王牌单位 · 点击查看完整档案</span></div>
-      <div id="homeCards" class="hcard-row"><div class="pool-loading">卡牌数据加载中…</div></div>
-      <div class="sec-more"><a href="cards.html">进入图鉴查看全部 1678 张 →</a></div>
+    <section class="feat" id="featGallery">
+      <div class="feat-text">
+        <div class="feat-no">01 · 数据总览</div>
+        <h2>全维卡牌 图鉴</h2>
+        <p>收录全部 1678 张官方卡牌：按阵营、类型、套装多维度筛选，关键词实时搜索定位。每一张卡牌都配有高清原画、完整属性与历史背景，让你对战场情报了如指掌。</p>
+        <ul class="feat-li">
+          <li>阵营 / 类型 / 套装 / 费用多维度筛选</li>
+          <li>关键词实时搜索，秒定位目标卡</li>
+          <li>高清原画 + 完整属性 + 词条详解</li>
+          <li>点开档案卡即读历史背景</li>
+        </ul>
+        <a class="feat-go" href="cards.html">进入卡牌图鉴 →</a>
+      </div>
+      <div class="feat-visual"><div class="fan" id="fanGallery"><div class="pool-loading">卡牌加载中…</div></div></div>
     </section>
 
-    <section class="home-sec">
-      <div class="block-head"><h2>阵营一览</h2><span>五大主阵营 · 两个小阵营 · 卡牌数量实时统计</span></div>
-      <div id="homeNations" class="nation-grid"></div>
+    <section class="feat flip" id="featBuilder">
+      <div class="feat-text">
+        <div class="feat-no">02 · 极致工程</div>
+        <h2>专业卡组 构筑器</h2>
+        <p>40 张官方规则实时校验，费用曲线与类型分布随配随看。支持 KARDS 官方卡组代码一键导入导出，多套卡组保存管理——从构想到实战，一步到位。</p>
+        <ul class="feat-li">
+          <li>恰好 40 张 · 单卡上限 4 · 总部限 1</li>
+          <li>费用曲线与类型分布实时分析</li>
+          <li>官方代码（%%）导入导出，游戏直通</li>
+          <li>多卡组保存 / 另存 / 一键清空</li>
+        </ul>
+        <a class="feat-go" href="deckbuilder.html">进入构筑器 →</a>
+      </div>
+      <div class="feat-visual"><div class="fan" id="fanBuilder"><div class="pool-loading">卡牌加载中…</div></div></div>
     </section>
 
-    <section class="home-sec">
-      <div class="block-head"><h2>最新资讯</h2><span>来自 Kards Wiki 的玩法与版本情报</span></div>
-      <div id="homeNews" class="home-news"><div class="pool-loading">资讯加载中…</div></div>
-      <div class="sec-more"><a href="news.html">浏览全部资讯 →</a></div>
+    <section class="feat" id="featAI">
+      <div class="feat-text">
+        <div class="feat-no">03 · 智能革命</div>
+        <h2>AI 智能 参谋</h2>
+        <p>接入自然语言大模型，卡牌机制、词条、玩法随口可问。每次提问先实时联网检索 Kards Wiki 最新资料再作答，引用来源标绿可溯源，让 AI 做你的专属参谋。</p>
+        <ul class="feat-li">
+          <li>自然语言提问，无需记词条</li>
+          <li>实时联网检索最新 Wiki 资料</li>
+          <li>引用来源标绿，答案可溯源</li>
+          <li>找不到时明确提醒，不瞎编</li>
+        </ul>
+        <a class="feat-go" href="ai.html">前往 AI 百科 →</a>
+      </div>
+      <div class="feat-visual"><div class="fan" id="fanAI"><div class="pool-loading">卡牌加载中…</div></div></div>
     </section>
 
+    <section class="feat flip" id="featNews">
+      <div class="feat-text">
+        <div class="feat-no">04 · 官方情报</div>
+        <h2>资讯与 更新</h2>
+        <p>来自 Kards Wiki 的玩法、教程与版本资料，按分类快速浏览，点开即读全文，随时掌握版本动向。</p>
+        <ul class="feat-li">
+          <li>玩法机制 / 教程 / 版本情报</li>
+          <li>按分类标签快速筛选</li>
+          <li>点开即读全文，无需跳转</li>
+          <li>数据实时同步 Kards Wiki</li>
+        </ul>
+        <a class="feat-go" href="news.html">浏览资讯动态 →</a>
+      </div>
+      <div class="feat-visual"><div class="fan" id="fanNews"><div class="pool-loading">卡牌加载中…</div></div></div>
+    </section>
+
+    <section class="home-cta">
+      <h2>准备好了吗，指挥官？</h2>
+      <p>深入战场情报，构筑你的最强卡组。</p>
+      <div class="cta-btns"><a class="cta-main" href="deckbuilder.html">开始构筑</a><a class="cta-sub" href="cards.html">探索图鉴</a></div>
+    </section>
+
+    </div>
     <footer class="home-foot">KARDS 卡牌百科 · 二战卡牌游戏资料站 · 数据来自 Kards Wiki，仅供学习交流</footer>
   </div>
 </div>
@@ -164,10 +225,10 @@ try{
 </script>
 <script src="rich.js?v=1"></script>
 <script src="common.js?v=1"></script>
-<script src="home.js?v=1"></script>
+<script src="home.js?v=3"></script>
 <script src="localqa.js?v=3"></script>
 <script src="websearch.js?v=1"></script>
-<script src="fleet.js?v=9"></script>
-<script src="auth.js?v=8"></script>
+<script src="fleet.js?v=10"></script>
+<script src="auth.js?v=9"></script>
 </body>
 </html>

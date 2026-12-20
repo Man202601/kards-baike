@@ -16,14 +16,14 @@
     var hint=document.querySelector('.fleet-hint'); if(hint) hint.remove();
     scene=null;
   }
-  /* 内容区左侧偏移：桌面端且侧边栏展开时为 190，其余 0（fixed 元素 offsetParent 恒 null，用 rect 判断可见性） */
+  /* 内容区左侧偏移：读取侧边栏实际渲染宽度（流式 clamp，随窗口连续变化；fixed 元素 offsetParent 恒 null，用 rect 判断可见性） */
   function sideOffset(){
     if(window.innerWidth<=960) return 0;
     if(document.body.classList.contains('side-collapsed')) return 0;
     var sb=document.querySelector('.sidebar');
     if(!sb) return 0;
     var r=sb.getBoundingClientRect();
-    return (r.width>0&&r.right>0)?190:0;
+    return (r.width>0&&r.right>0)?Math.round(r.width):0;
   }
 
   function AC(){
@@ -272,10 +272,12 @@
   window.FleetScene={init:function(){
     if(!document.body.hasAttribute('data-fleet'))return;
     build(); parallax();
-    /* 窗口尺寸/朝向变化：防抖后整场景重建，界面跟随缩放 */
+    /* 窗口缩放：140ms 节流重建，拖拽窗口时场景实时跟随（非宽/窄两档） */
+    var last=0,pending=null;
     window.addEventListener('resize',function(){
-      if(resizeTimer)clearTimeout(resizeTimer);
-      resizeTimer=setTimeout(function(){resizeTimer=null;build();},180);
+      var now=Date.now();
+      if(now-last>=140){ last=now; build(); }
+      else if(!pending){ pending=setTimeout(function(){ pending=null; last=Date.now(); build(); },140-(now-last)); }
     });
   },sfx:SFX};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',window.FleetScene.init);
