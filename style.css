@@ -548,3 +548,110 @@ body.side-collapsed .home-topbar{padding-left:46px}
   .home-hero{padding:34px 0 6px}
   .home-hero h1{font-size:28px}
 }
+
+/* ===== 舰队 HQ 场景道具（严格复刻参考图：红书 / 步枪 / 半截子弹 / 小手枪 / 计数盒 / 头像 / 斜管束 / 中心卡牌） ===== */
+.prop{position:absolute;transform-style:preserve-3d;pointer-events:none;filter:drop-shadow(0 10px 16px rgba(0,0,0,.6))}
+
+/* 卡背（暗绿底 + 金框，倾斜立起） */
+.pcardback{width:86px;height:120px;border-radius:7px;transform:rotateZ(-11deg) rotateY(32deg) translateZ(0);
+  background:linear-gradient(155deg,#33452f,#16210f 62%);border:3px solid #b99a45;
+  box-shadow:inset 0 0 26px rgba(0,0,0,.75),inset 0 0 0 2px rgba(201,165,74,.35),0 10px 20px rgba(0,0,0,.65)}
+.pcardback::before{content:"K";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font:800 30px/1 Georgia,serif;color:#c8a84e;text-shadow:0 2px 3px rgba(0,0,0,.8);opacity:.85}
+.pcardback::after{content:"";position:absolute;inset:9px;border:1px solid rgba(201,165,74,.45);border-radius:4px}
+
+/* 计数盒（0 / K / 0） */
+.pcounter{width:60px;height:50px;border-radius:3px;background:linear-gradient(160deg,#15171a,#08090a);
+  border:2px solid #6f5d1e;display:flex;align-items:center;justify-content:center;gap:5px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 12px rgba(0,0,0,.6);transform:translateZ(10px)}
+.pcounter b{font:800 19px/1 Georgia,serif;color:#e9c35a;text-shadow:0 1px 2px #000}
+.pcounter i{font:italic 700 13px/1 Georgia,serif;color:#e6e2d6;font-style:italic}
+.pcounter s{text-decoration:none;font:800 15px/1 Georgia,serif;color:#e9c35a}
+
+/* 头像（圆形肖像牌） */
+.pavatar{width:42px;height:42px;border-radius:50%;transform:translateZ(12px);
+  background:radial-gradient(circle at 42% 32%,#9c8d73,#3a342b 58%,#171613);
+  border:2px solid #6b5a32;box-shadow:inset 0 0 12px rgba(0,0,0,.7),0 5px 10px rgba(0,0,0,.6)}
+.pavatar::before{content:"";position:absolute;left:50%;top:22%;width:40%;height:40%;transform:translateX(-50%);
+  border-radius:50% 50% 42% 42%;background:linear-gradient(#b6a488,#5a5040)}
+.pavatar::after{content:"";position:absolute;left:50%;top:58%;width:74%;height:44%;transform:translateX(-50%);
+  border-radius:46% 46% 12% 12%;background:linear-gradient(#6d6250,#2b2721)}
+
+/* 步枪（木托 + 黄铜枪管 + 握把），斜向上 */
+.prifle{width:152px;height:44px;transform:rotateZ(-17deg) rotateY(12deg) translateZ(14px)}
+.prifle .barrel{position:absolute;right:0;top:14px;width:100px;height:11px;border-radius:2px;
+  background:linear-gradient(180deg,#6a6f66,#2c302b 55%,#8d9289);
+  box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.prifle .muzzle{position:absolute;right:-6px;top:11px;width:14px;height:16px;border-radius:2px;
+  background:linear-gradient(180deg,#b9a468,#6b5a2c);box-shadow:0 2px 4px rgba(0,0,0,.55)}
+.prifle .stock{position:absolute;left:0;top:5px;width:72px;height:34px;border-radius:5px 3px 7px 4px;
+  background:linear-gradient(165deg,#c25430,#8c3018 46%,#57180b);
+  box-shadow:inset 0 2px 3px rgba(255,180,140,.28),0 4px 9px rgba(0,0,0,.65)}
+.prifle .grip{position:absolute;left:20px;top:33px;width:21px;height:32px;border-radius:0 0 7px 7px;
+  background:linear-gradient(100deg,#5b2313,#2c0f07);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.prifle .trigger{position:absolute;left:48px;top:31px;width:16px;height:14px;border:2px solid #7d7f76;border-top:0;border-radius:0 0 6px 6px}
+
+/* 半截子弹（黄铜弹壳 + 铜头） */
+.pbullet{width:16px;height:44px;transform:rotateZ(14deg) rotateY(20deg) translateZ(12px)}
+.pbullet .case{position:absolute;inset:0;border-radius:2px 2px 3px 3px;
+  background:linear-gradient(90deg,#6d5426,#e2c477 38%,#f2dfa4 52%,#8a6a30 82%,#4a3818);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),0 3px 7px rgba(0,0,0,.6)}
+.pbullet .tip{position:absolute;left:0;top:-13px;width:16px;height:15px;border-radius:50% 50% 42% 42%;
+  background:linear-gradient(90deg,#8a5a3a,#c88a5a 45%,#7a4a2c);box-shadow:0 -2px 4px rgba(0,0,0,.5)}
+
+/* 小手枪（灰钢，侧面） */
+.ppistol{width:122px;height:50px;transform:rotateZ(9deg) rotateY(-16deg) translateZ(16px)}
+.ppistol .slide{position:absolute;left:0;top:5px;width:84px;height:19px;border-radius:3px;
+  background:linear-gradient(180deg,#c2c9c5,#79807b 52%,#3a403c);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 7px rgba(0,0,0,.6)}
+.ppistol .grip{position:absolute;left:18px;top:20px;width:25px;height:32px;border-radius:0 0 6px 6px;
+  background:linear-gradient(120deg,#7e867f,#3a403c);box-shadow:0 3px 6px rgba(0,0,0,.6)}
+.ppistol .barrel{position:absolute;right:0;top:10px;width:42px;height:10px;border-radius:2px;
+  background:linear-gradient(180deg,#8d938e,#333834);box-shadow:0 2px 5px rgba(0,0,0,.55)}
+.ppistol .trigger{position:absolute;left:48px;top:22px;width:15px;height:12px;border:2px solid #83897f;border-top:0;border-radius:0 0 6px 6px}
+
+/* 红书 / 手册（暗红封面 + 金边 + 徽记） */
+.pbook{width:96px;height:132px;border-radius:3px;
+  background:linear-gradient(140deg,#8e1f16,#a52a1e 42%,#6d1510);
+  border:4px solid #c9a54a;box-shadow:inset 0 0 0 2px rgba(201,165,74,.45),0 12px 22px rgba(0,0,0,.7)}
+.pbook::before{content:"";position:absolute;left:50%;top:38%;width:38px;height:38px;transform:translate(-50%,-50%);
+  border:2px solid #d9b45c;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.25)}
+.pbook::after{content:"";position:absolute;left:50%;top:64%;width:26px;height:26px;transform:translateX(-50%) rotate(45deg);
+  background:linear-gradient(135deg,#e8c25a,#8a6a24);box-shadow:0 2px 5px rgba(0,0,0,.6)}
+.pbook .pages{position:absolute;inset:6px;border-left:3px solid rgba(232,220,190,.75);border-radius:2px}
+.pbook.grey{background:linear-gradient(140deg,#6b6f6d,#3d423f 55%,#222523);border-color:#9aa09a}
+
+/* 灰色球形装置（左侧中部） */
+.psphere{width:86px;height:86px;border-radius:50%;transform:translateZ(10px);
+  background:radial-gradient(circle at 34% 28%,#b7bdb8,#5f6660 42%,#2a2e2b 78%,#141614);
+  box-shadow:inset -8px -10px 18px rgba(0,0,0,.6),0 12px 22px rgba(0,0,0,.7)}
+.psphere .ring{position:absolute;left:-10px;top:50%;width:26px;height:100%;margin-top:-50%;
+  border-radius:50%;background:linear-gradient(90deg,#20241f,#4a504a 40%,#141714);
+  box-shadow:0 3px 8px rgba(0,0,0,.6)}
+.psphere .bolt{position:absolute;left:50%;top:26%;width:12px;height:12px;margin-left:-6px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#cfd4ce,#6d736c 55%,#242723);box-shadow:0 2px 4px rgba(0,0,0,.6)}
+
+/* 斜管束（右上，参考图顶部那一簇） */
+.pcluster{width:150px;height:150px;transform:translateZ(6px)}
+.pcluster i{position:absolute;display:block;border-radius:12px;
+  background:linear-gradient(90deg,#2c302c,#8b918a 32%,#b9bfb8 46%,#5c625c 72%,#232623);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 6px 14px rgba(0,0,0,.6)}
+.pcluster i::after{content:"";position:absolute;inset:0;border-radius:12px;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.22) 22px 24px,rgba(255,255,255,.10) 24px 25px)}
+
+/* 中心卡牌（参考图的 BRANZIG / FLOTILLA 牌） */
+.pplate{width:118px;height:146px;border-radius:4px;transform:rotateY(9deg) translateZ(26px);
+  background:linear-gradient(170deg,#d9c79a,#b8a377 60%,#8e7c54);border:3px solid #6d5a30;
+  box-shadow:0 14px 26px rgba(0,0,0,.7),inset 0 0 26px rgba(70,50,20,.35)}
+.pplate .ptitle{position:absolute;left:0;right:0;top:10px;text-align:center;font:800 15px/1 Georgia,serif;
+  letter-spacing:3px;color:#3b2f16}
+.pplate .pnum{position:absolute;left:50%;top:52%;transform:translateX(-50%);width:52px;height:52px;border-radius:3px;
+  background:linear-gradient(160deg,#4b4432,#241f16);border:2px solid #6f6238;
+  display:flex;align-items:center;justify-content:center;font:800 26px/1 Georgia,serif;color:#efe6cf;
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.pplate .pcrown{position:absolute;left:50%;top:34%;transform:translateX(-50%);font-size:19px;color:#4a3f22;opacity:.85}
+
+/* 卡牌扇（底部） */
+.pfan{position:absolute;transform:translateZ(30px)}
+.pfan img{position:absolute;width:74px;border-radius:4px;border:2px solid #8a7a5a;background:#1a140e;
+  box-shadow:0 12px 22px rgba(0,0,0,.7);transform-origin:50% 120%}

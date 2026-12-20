@@ -100,7 +100,7 @@
     return 'linear-gradient(90deg,rgba(255,255,255,0) '+(p-13).toFixed(1)+'%,rgba(255,255,255,.12) '+(p-4).toFixed(1)+'%,rgba(255,255,255,.19) '+p.toFixed(1)+'%,rgba(255,255,255,.11) '+(p+4).toFixed(1)+'%,rgba(255,255,255,0) '+(p+13).toFixed(1)+'%)';
   }
   var RUST_L='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270 0 0 0 0.30 0 0 0 0 0.16 0 0 0 0 0.07 0 0 0 0.22 0%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27 opacity=%2760%27/%3E%3C/svg%3E\')';
-  var RUST='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270.12 0 0 0 0.22 0.08 0 0 0 0.12 0.04 0 0 0 0.04 0 0 0 0 0.15%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27/%3E%3C/svg%3E\')';
+  var RUST='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27480%27 height=%27480%27%3E%3Cfilter id=%27r%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%270.018 0.04%27 numOctaves=%275%27 seed=%275%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27matrix%27 values=%270.10 0 0 0 0.17 0.09 0 0 0 0.16 0.07 0 0 0 0.14 0 0 0 0 0.10%27/%3E%3C/filter%3E%3Crect width=%27480%27 height=%27480%27 filter=%27url(%23r)%27/%3E%3C/svg%3E\')';
   var GRAIN='url(\'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2764%27 height=%2764%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%279%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix type=%27saturate%27 values=%270%27/%3E%3C/filter%3E%3Crect width=%2764%27 height=%2764%27 filter=%27url(%23g)%27 opacity=%270.32%27/%3E%3C/svg%3E\')';
 
   // 轴沿 Y 的圆柱（竖管 / 横管经 rotateZ / 法兰短粗环）。cap=false 不画端盖（贯穿管两端伸出屏幕）
@@ -180,7 +180,7 @@
     }
     /* 全站统一管件材质：圆柱渐变(cylBG) + 固定强度做旧(RUST/GRAIN)，
        主管/弯管/法兰/接头全部调用它 → 颜色与做旧完全一致，无接缝色差 */
-    var PIPE_BASE=116;
+    var PIPE_BASE=124;
     function pipeMat(left,top,base,off){
       var b=base===undefined?PIPE_BASE:base;
       var o=off===undefined?18:off;
@@ -289,15 +289,36 @@
       return arc+Hp(mid,y,len,r,base,false,sgn>0?18:-18)+cap;
     }
     function sidePipe(x,dir){
-      /* 贯通立柱：一根到底的连续直管（不再分段，避免看起来"管道消失"），
-         上下各一个内拐短支管（带端盖），符合参考图的机械管路结构 */
-      var r=24, R=30, out=46*dir, s='';
-      s+=vRun(x,-40,H+40,r,116,false,dir<0?18:-18);          // 连续主管
-      s+=branch(x,x+out,Math.round(H*0.085),r,116,R,dir);     // 顶部内拐支管
-      s+=branch(x,x+out,Math.round(H*0.915),r,116,R,dir);     // 底部内拐支管
-      return s;
+      /* 贯通立柱：一根到底的连续粗管（参考图即如此），不再加多余支管 */
+      var r=24;
+      return vRun(x,-40,H+40,r,116,false,dir<0?18:-18);
     }
 
+    /* ===== 参考图道具组：全部带 3D 透视与投影，紧贴两侧立柱 ===== */
+    function propsHTML(){
+      /* 道具对齐：左列统一左边缘 AL、右列统一右边缘 AR，纵向按参考图节奏排布 */
+      var AL=Math.max(6,LX-116), AR=Math.min(window.innerWidth-6,RX+30), o='';
+      function at(cls,x,y,extra){ return '<div class="prop '+cls+'" style="left:'+Math.round(x)+'px;top:'+Math.round(y)+'px;'+(extra||'')+'"></div>'; }
+      /* ---- 左列：全部左边缘对齐 AL ---- */
+      o+=at('pcardback',AL,6);                                   // 卡背（左上，略出画）
+      o+='<div class="prop pcounter" style="left:'+Math.round(AL)+'px;top:118px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
+      o+='<div class="prop psphere" style="left:'+Math.round(AL)+'px;top:'+Math.round(H*0.285)+'px"><span class="ring"></span><span class="bolt"></span></div>';
+      o+=at('ppistol',AL,Math.round(H*0.545));                  // 小手枪
+      o+=at('prifle',AL,Math.round(H*0.79));                     // 步枪（握把木托）
+      o+='<div class="prop pbullet" style="left:'+Math.round(AL+104)+'px;top:'+Math.round(H*0.775)+'px"><span class="case"></span><span class="tip"></span></div>';
+      o+='<div class="prop pcounter" style="left:'+Math.round(AL)+'px;top:'+Math.round(H*0.885)+'px;transform:translateZ(10px)"><b>0</b><i>K</i><s>0</s></div>';
+      /* ---- 右列：全部右边缘对齐 AR ---- */
+      o+='<div class="prop pcluster" style="left:'+Math.round(AR-150)+'px;top:'+Math.round(H*0.004)+'px">'+
+         '<i style="left:26px;top:8px;width:16px;height:118px;transform:rotate(-24deg)"></i>'+
+         '<i style="left:56px;top:0;width:14px;height:104px;transform:rotate(-16deg)"></i>'+
+         '<i style="left:80px;top:14px;width:13px;height:92px;transform:rotate(-9deg)"></i></div>';
+      o+='<div class="prop pbook" style="left:'+Math.round(AR-96)+'px;top:'+Math.round(H*0.004)+'px;transform:rotateZ(-7deg) rotateY(26deg) translateZ(6px)"><span class="pages"></span></div>';
+      o+='<div class="prop pbook" style="left:'+Math.round(AR-96)+'px;top:'+Math.round(H*0.785)+'px;transform:rotateZ(9deg) rotateY(-24deg) translateZ(8px)"><span class="pages"></span></div>';
+      o+='<div class="prop pbook grey" style="left:'+Math.round(AR-124)+'px;top:'+Math.round(H*0.885)+'px;transform:rotateZ(-14deg) rotateY(-18deg) translateZ(4px)"><span class="pages"></span></div>';
+      return o;
+    }
+    /* 中心总部牌：按需求不做 */
+    function centerHTML(){ return ''; }
     scene=document.createElement('div'); scene.className='fleet-scene';
     // 警示灯与红晕：置于 3D 场景之前的 2D 层（负 z 会被透视缩小偏移，故不放在 rig 内），
     // 精确压在主管轴线上 → 被管体完全遮住，只透出红晕
@@ -334,6 +355,7 @@
             '</button></div>';
     // 警示灯：贴在主管轴线上并压到主管之后（被管体完全遮住，不可点），只有红晕从管后透出
 
+    html+=propsHTML()+centerHTML();
     html+='</div>';
     scene.innerHTML=beaconLayer+html;
     document.body.insertBefore(scene,document.body.firstChild);
