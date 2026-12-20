@@ -12,10 +12,60 @@ const $=id=>document.getElementById(id);
 const byId={};
 const cardsReady=getCards().then(cs=>{cs.forEach(c=>byId[c.id]=c);});
 
+/* ---------- 官方卡组代码（%%）支持 ----------
+ * 格式：%%<主国数字><盟国数字>|<1张的ID>;<2张的ID>;<3张的ID>;<4张的ID>
+ * 国家：1=德国 2=英国 3=日本 4=苏联 5=美国 6=法国 7=意大利
+ * 卡牌 2 字符短 ID → 本站卡牌 ID 对照来自 importmap.json（按英文卡名预生成）。
+ * 官方代码不含总部（39 张 + 游戏内自选总部）。 */
+const IMPORT_MAP={map:{},rev:{},ok:false};
+const CODE_OF_NATION={'Germany':'1','Britain':'2','Japan':'3','Soviet':'4','USA':'5','France':'6','Italy':'7'};
+function loadImportMap(){
+  return loadJson('importmap.json?v=1',{tries:2,timeout:15000,validate:d=>d&&d.map&&d.nations})
+    .then(d=>{
+      IMPORT_MAP.map=d.map;
+      IMPORT_MAP.rev={};
+      for(const iid in d.map){const cid=d.map[iid];if(!(cid in IMPORT_MAP.rev))IMPORT_MAP.rev[cid]=iid;}
+      IMPORT_MAP.ok=true;
+    }).catch(()=>{});
+}
+function parseOfficialCode(raw){
+  const code=String(raw||'').replace(/\s+/g,'');
+  const m=code.match(/^%%(\d)(\d)\|([0-9A-Za-z;]*)$/);
+  if(!m)throw new Error('官方代码格式异常');
+  const mainF={1:'Germany',2:'Britain',3:'Japan',4:'Soviet',5:'USA',6:'France',7:'Italy'}[+m[1]];
+  const allyF={1:'Germany',2:'Britain',3:'Japan',4:'Soviet',5:'USA',6:'France',7:'Italy'}[+m[2]]||'';
+  if(!mainF)throw new Error('阵营编号无法识别');
+  const cards={},unknown=[];
+  m[3].split(';').forEach((seg,idx)=>{
+    const mult=Math.min(idx+1,DECK_RULE.maxCopies);
+    for(let j=0;j<seg.length;j+=2){
+      const iid=seg.slice(j,j+2);
+      const cid=IMPORT_MAP.map[iid];
+      if(!cid){unknown.push(iid);continue;}
+      cards[cid]=Math.max(cards[cid]||0,mult);
+    }
+  });
+  return {name:'导入的卡组',main:DECK_RULE.majors.includes(mainF)?mainF:'Germany',ally:allyF,cards,unknown};
+}
+function officialCode(){
+  if(!IMPORT_MAP.ok)return '';
+  const regions=['','','',''];
+  for(const id in deck.cards){
+    const iid=IMPORT_MAP.rev[id];
+    if(!iid)continue;
+    const n=deck.cards[id];
+    if(n>=1&&n<=4)regions[n-1]+=iid;
+  }
+  const main=CODE_OF_NATION[deck.main]||'5';
+  const ally=deck.ally?(CODE_OF_NATION[deck.ally]||'0'):'0';
+  return '%%'+main+ally+'|'+regions.join(';');
+}
+
 /* ---------- 卡组存取 ---------- */
 function loadDecks(){ try{return JSON.parse(localStorage.getItem(DECKS_KEY)||'[]');}catch(e){return[];} }
 function saveDecks(ds){ try{localStorage.setItem(DECKS_KEY,JSON.stringify(ds));}catch(e){} }
 function deckSize(){ let n=0; for(const k in deck.cards)n+=deck.cards[k]; return n; }
+function deckSizeOf(obj){ let n=0; for(const k in obj)n+=obj[k]; return n; }
 function hqCount(){ let n=0; for(const id in deck.cards){const c=byId[id]; if(c&&tr('CardType',c.type)==='总部')n+=deck.cards[id];} return n; }
 function allowedFactions(){ return new Set([deck.main,deck.ally,DECK_RULE.neutral].filter(Boolean)); }
 
@@ -211,8 +261,10 @@ function syncFactionSelects(){
   const majors=DECK_RULE.majors.map(f=>`<option value="${f}">${tr('Faction',f)}</option>`).join('');
   $('dmain').innerHTML=majors;
   $('dmain').value=DECK_RULE.majors.includes(cur)?cur:'Germany';
-  $('dally').innerHTML='<option value="">无盟军</option>'+DECK_RULE.majors.filter(f=>f!==$('dmain').value).map(f=>`<option value="${f}">${tr('Faction',f)}</option>`).join('');
-  $('dally').value=DECK_RULE.majors.includes(curA)&&curA!==$('dmain').value?curA:'';
+  /* 盟军：主要国任选；官方代码可能带来法国/意大利等次要国盟军，保留该选项 */
+  const extra=(DECK_RULE.minors.includes(curA)&&curA!==$('dmain').value)?`<option value="${curA}">${tr('Faction',curA)}</option>`:'';
+  $('dally').innerHTML='<option value="">无盟军</option>'+DECK_RULE.majors.filter(f=>f!==$('dmain').value).map(f=>`<option value="${f}">${tr('Faction',f)}</option>`).join('')+extra;
+  $('dally').value=(DECK_RULE.majors.includes(curA)||DECK_RULE.minors.includes(curA))&&curA!==$('dmain').value?curA:'';
 }
 
 /* ---------- 初始化 ---------- */
@@ -249,17 +301,39 @@ document.addEventListener('DOMContentLoaded',()=>{
     $('dmsg').textContent='已另存为「'+deck.name+'」';
   };
   $('dexport').onclick=()=>{
-    const ta=$('dcodeta');ta.hidden=false;ta.value=deckCode();ta.select();
-    $('dmsg').textContent='代码已生成，全选复制即可分享（同样的代码可在任何设备导入）。';
+    const ta=$('dcodeta');ta.hidden=false;
+    const off=officialCode();
+    ta.value=(off?'官方游戏代码（不含总部，游戏内导入后自选总部）：\n'+off+'\n\n':'')
+      +'本站代码（含卡组名称）：\n'+deckCode();
+    ta.select();
+    $('dmsg').textContent='代码已生成：官方代码可导入 KARDS 游戏客户端，本站代码可在任何设备的本页导入。';
   };
   $('dimport').onclick=()=>{
     const ta=$('dcodeta');ta.hidden=false;
-    if(!ta.value.trim()){$('dmsg').textContent='先把卡组代码粘贴到文本框里，再点一次「导入代码」。';ta.focus();return;}
+    const raw=ta.value||'';
+    const lineOff=raw.split('\n').map(s=>s.trim()).find(s=>s.startsWith('%%'));
+    const lineK1=raw.split('\n').map(s=>s.trim()).find(s=>s.startsWith('KARDS1.'));
+    if(!raw.trim()||(!lineOff&&!lineK1)){
+      $('dmsg').textContent=lineOff===undefined&&!raw.trim()
+        ?'先把卡组代码粘贴到文本框里，再点一次「导入代码」。'
+        :'未识别代码格式：支持官方游戏代码（%% 开头）或本站代码（KARDS1. 开头）。';
+      if(!raw.trim())ta.focus();
+      return;
+    }
     try{
-      const d=parseDeckCode(ta.value);
+      let d,extra='';
+      if(lineOff){
+        if(!IMPORT_MAP.ok)throw new Error('卡牌 ID 对照表未加载，请刷新页面重试');
+        d=parseOfficialCode(lineOff);
+        const n=deckSizeOf(d.cards);
+        extra=`（${n} 张，官方代码不含总部，请自行添加 1 张总部）`;
+        if(d.unknown.length)extra+=`，${d.unknown.length} 个卡牌 ID 未识别已跳过`;
+      }else{
+        d=parseDeckCode(lineK1);
+      }
       deck={id:null,name:d.name,main:DECK_RULE.majors.includes(d.main)?d.main:'Germany',ally:d.ally,cards:d.cards};
       syncFactionSelects();refreshPool();renderDeck();
-      $('dmsg').textContent='导入成功：'+d.name+'（'+deckSize()+' 张）';
+      $('dmsg').textContent='导入成功：'+d.name+extra;
     }catch(e){$('dmsg').textContent='导入失败：'+e.message;}
   };
   $('dnew').onclick=()=>{deck={id:null,name:'我的新卡组',main:deck.main,ally:'',cards:{}};syncFactionSelects();refreshPool();renderDeck();$('dmsg').textContent='已新建卡组';};
@@ -268,5 +342,6 @@ document.addEventListener('DOMContentLoaded',()=>{
   cardsReady.then(()=>{
     syncFactionSelects();
     refreshPool();renderDeck();renderSaved();
+    loadImportMap().then(()=>{ if(IMPORT_MAP.ok)$('dmsg').textContent=''; });
   }).catch(()=>{$('deckPool').innerHTML='<div class="pool-loading">卡牌数据加载失败，请刷新重试。</div>';});
 });
