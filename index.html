@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>KARDS 卡牌百科</title>
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body data-page="index" data-fleet="on">
 
@@ -52,6 +52,7 @@
         <div class="stat"><b>4</b><span>大功能模块</span></div>
         <div class="stat"><b>AI</b><span>实时检索百科</span></div>
       </div>
+      <div class="hero-scroll">向下滚动，探索全站 ▾</div>
     </section>
     <section class="home-grid">
       <a class="mod-card" href="deckbuilder.html">
@@ -79,6 +80,25 @@
         <span class="mod-go">浏览资讯 →</span>
       </a>
     </section>
+
+    <section class="home-sec">
+      <div class="block-head"><h2>精选卡牌</h2><span>历史上留名的王牌单位 · 点击查看完整档案</span></div>
+      <div id="homeCards" class="hcard-row"><div class="pool-loading">卡牌数据加载中…</div></div>
+      <div class="sec-more"><a href="cards.html">进入图鉴查看全部 1678 张 →</a></div>
+    </section>
+
+    <section class="home-sec">
+      <div class="block-head"><h2>阵营一览</h2><span>五大主阵营 · 两个小阵营 · 卡牌数量实时统计</span></div>
+      <div id="homeNations" class="nation-grid"></div>
+    </section>
+
+    <section class="home-sec">
+      <div class="block-head"><h2>最新资讯</h2><span>来自 Kards Wiki 的玩法与版本情报</span></div>
+      <div id="homeNews" class="home-news"><div class="pool-loading">资讯加载中…</div></div>
+      <div class="sec-more"><a href="news.html">浏览全部资讯 →</a></div>
+    </section>
+
+    <footer class="home-foot">KARDS 卡牌百科 · 二战卡牌游戏资料站 · 数据来自 Kards Wiki，仅供学习交流</footer>
   </div>
 </div>
 
@@ -143,9 +163,11 @@ try{
 }catch(e){document.getElementById('statCards').textContent=1678;}
 </script>
 <script src="rich.js?v=1"></script>
+<script src="common.js?v=1"></script>
+<script src="home.js?v=1"></script>
 <script src="localqa.js?v=3"></script>
 <script src="websearch.js?v=1"></script>
-<script src="fleet.js?v=8"></script>
-<script src="auth.js?v=7"></script>
+<script src="fleet.js?v=9"></script>
+<script src="auth.js?v=8"></script>
 </body>
 </html>

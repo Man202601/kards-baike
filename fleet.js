@@ -6,6 +6,25 @@
 (function(){
   'use strict';
   var scene, soundOn = true, audioCtx = null;
+  var blinkTimer=null, parallaxBound=false, resizeTimer=null;
+
+  /* —— 场景重建支持（窗口缩放/侧边栏收放后按当前布局重摆管道）—— */
+  function cleanup(){
+    if(blinkTimer){ clearInterval(blinkTimer); blinkTimer=null; }
+    var old=document.querySelector('.fleet-scene'); if(old) old.remove();
+    var st=document.getElementById('fSound'); if(st) st.remove();
+    var hint=document.querySelector('.fleet-hint'); if(hint) hint.remove();
+    scene=null;
+  }
+  /* 内容区左侧偏移：桌面端且侧边栏展开时为 190，其余 0（fixed 元素 offsetParent 恒 null，用 rect 判断可见性） */
+  function sideOffset(){
+    if(window.innerWidth<=960) return 0;
+    if(document.body.classList.contains('side-collapsed')) return 0;
+    var sb=document.querySelector('.sidebar');
+    if(!sb) return 0;
+    var r=sb.getBoundingClientRect();
+    return (r.width>0&&r.right>0)?190:0;
+  }
 
   function AC(){
     if(!audioCtx){ var C=window.AudioContext||window.webkitAudioContext; if(!C) return null; audioCtx=new C(); }
@@ -98,8 +117,10 @@
   }
 
   function build(){
+    cleanup();
     var W=window.innerWidth, H=window.innerHeight;
-    var contentW=Math.min(1080,W-40), contentL=(W-contentW)/2;
+    var SB=sideOffset(), zoneW=W-SB;
+    var contentW=Math.min(1120,zoneW-40), contentL=SB+(zoneW-contentW)/2;
     var LX=Math.round(contentL-100), RX=Math.round(contentL+contentW+100); // 竖管紧贴内容区两侧
     var GBodyX=RX-28;                         // 右表球鼓腔体中心 x（串联在旁通竖管上）
         var valveY=Math.round(H*0.40);
@@ -224,7 +245,7 @@
       setTimeout(function(){ beacon.classList.add('lit'); SFX.blink(); },290);
       setTimeout(function(){ beacon.classList.remove('lit'); },440);
     }
-    setInterval(blinkCycle,4200); blinkCycle();
+    blinkTimer=setInterval(blinkCycle,4200); blinkCycle();
     beacon.addEventListener('click',function(){
       alarmOn=!alarmOn;
       if(!alarmOn) beacon.classList.remove('lit'); else blinkCycle();
@@ -237,9 +258,10 @@
     });
   }
 
-  // 视差：轻微左右摆动展示立体厚度；圆面始终竖直，不俯仰
+  // 视差：轻微左右摆动展示立体厚度；圆面始终竖直，不俯仰（document 监听只绑一次，重建后自动作用于新 rig）
   function parallax(){
     if(window.matchMedia('(max-width:1340px)').matches) return;
+    if(parallaxBound) return; parallaxBound=true;
     document.addEventListener('mousemove',function(e){
       var rig=document.getElementById('fRig'); if(!rig) return;
       var dx=(e.clientX/window.innerWidth-0.5);
@@ -247,7 +269,15 @@
     });
   }
 
-  window.FleetScene={init:function(){ if(!document.body.hasAttribute('data-fleet'))return; build(); parallax(); },sfx:SFX};
+  window.FleetScene={init:function(){
+    if(!document.body.hasAttribute('data-fleet'))return;
+    build(); parallax();
+    /* 窗口尺寸/朝向变化：防抖后整场景重建，界面跟随缩放 */
+    window.addEventListener('resize',function(){
+      if(resizeTimer)clearTimeout(resizeTimer);
+      resizeTimer=setTimeout(function(){resizeTimer=null;build();},180);
+    });
+  },sfx:SFX};
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',window.FleetScene.init);
   else window.FleetScene.init();
 })();

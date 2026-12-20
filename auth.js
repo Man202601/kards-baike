@@ -17,6 +17,30 @@ function session() { try { return JSON.parse(sessionStorage.getItem('kards_sessi
 function setSession(v) { sessionStorage.setItem('kards_session', JSON.stringify(v)); }
 function show(id) {
   ['loginView', 'mainView', 'adminView'].forEach(x => { const el = document.getElementById(x); if (el) el.hidden = (x !== id); });
+  if (window.__updateSideToggle) window.__updateSideToggle(id === 'mainView');
+}
+
+/* ---------- 侧边栏伸缩：固定小按钮，点击弹出/收回，偏好存 localStorage ---------- */
+function initSideToggle() {
+  if (!document.querySelector('.sidebar') || document.getElementById('sideToggle')) return;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'side-toggle'; btn.id = 'sideToggle';
+  btn.title = '展开/收起侧边栏'; btn.setAttribute('aria-label', '展开或收起侧边栏');
+  document.body.appendChild(btn);
+  const apply = on => {
+    document.body.classList.toggle('side-collapsed', on);
+    btn.textContent = on ? '›' : '‹';
+    btn.title = on ? '展开侧边栏' : '收起侧边栏';
+  };
+  const collapsed = () => document.body.classList.contains('side-collapsed');
+  apply(localStorage.getItem('kards_side_hidden') !== '0'); // 默认收起，除非用户上次明确展开
+  btn.onclick = () => {
+    apply(!collapsed());
+    localStorage.setItem('kards_side_hidden', collapsed() ? '1' : '0');
+    window.dispatchEvent(new Event('resize')); // 通知 3D 场景按新布局重摆
+  };
+  window.__updateSideToggle = vis => { btn.hidden = !vis; };
+  window.__updateSideToggle(PAGE !== 'index');
 }
 
 function enterMain(s) {
@@ -77,6 +101,7 @@ const PAGE = document.body.dataset.page || 'index';
 function logout() { sessionStorage.removeItem('kards_session'); location.href = 'index.html'; }
 
 document.addEventListener('DOMContentLoaded', () => {
+  initSideToggle();
   if (PAGE !== 'index') {
     loadAcc().then(() => {
       const s = session();
