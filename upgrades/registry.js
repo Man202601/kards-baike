@@ -21,6 +21,6 @@
     { id: 'admincards', name: '管理员·卡牌编辑', desc: '按 ID 检索并编辑卡牌字段，改动本地覆盖，支持导出/还原', file: 'upgrades/mod-admincards.js', v: 1, on: true, kind: 'fn' },
     { id: 'adminfx',    name: '管理员·升级管理', desc: '在管理后台集中开关所有升级区块',                       file: 'upgrades/mod-adminfx.js',    v: 1, on: true, kind: 'fn' },
     { id: 'polish',     name: '文案与细节打磨',   desc: '统一术语、补齐空状态与未完成提示',                     file: 'upgrades/mod-polish.js',     v: 2, on: true,  kind: 'fn' },
-    { id: 'hoverpeek',  name: '卡牌悬浮预览',     desc: '缩略图悬浮时在旁边浮出完整大卡图与详细数值，不弹窗不挡点击', file: 'upgrades/mod-hoverpeek.js', v: 3, on: true, kind: 'fn' }
+    { id: 'hoverpeek',  name: '卡牌悬浮预览',     desc: '缩略图悬浮时在旁边浮出完整大卡图与详细数值，不弹窗不挡点击', file: 'upgrades/mod-hoverpeek.js', v: 4, on: true, kind: 'fn' }
   ];
 })();

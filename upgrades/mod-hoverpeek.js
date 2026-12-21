@@ -26,21 +26,30 @@
 
   var map = null, byImg = null, loading = null;
   function data(cb) {
-    if (map) { cb(map); return; }
-    if (!loading) {
-      loading = fetch('cards.json?v=' + Date.now()).then(function (r) { return r.json(); })
-        .then(function (d) {
-          map = {}; byImg = {};
-          (d || []).forEach(function (c) {
-            if (c && c.id) map[c.id] = c;
-            /* 图鉴卡只有 data-i 索引、没有 data-id：用卡图文件名反查 */
-            if (c && c.img) byImg[imgKey(c.img)] = c;
-          });
-          return map;
-        }).catch(function () { map = {}; byImg = {}; return map; });
+    if (map && Object.keys(map).length) { cb(map); return; }
+    /* 首次加载失败时清空缓存，下次悬浮重试，避免线上偶发网络慢导致永久空数据 */
+    if (!loading || loadFailed) {
+      loadFailed = false;
+      loading = fetch('cards.json?v=' + Date.now()).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (d) {
+        if (!d || !d.length) throw new Error('empty data');
+        map = {}; byImg = {};
+        d.forEach(function (c) {
+          if (c && c.id) map[c.id] = c;
+          /* 图鉴卡只有 data-i 索引、没有 data-id：用卡图文件名反查 */
+          if (c && c.img) byImg[imgKey(c.img)] = c;
+        });
+        return map;
+      }).catch(function () {
+        map = null; byImg = null; loadFailed = true;
+        return {};
+      });
     }
     loading.then(cb);
   }
+  var loadFailed = false;
   function imgKey(src) {
     if (!src) return '';
     return src.split('/').pop().split('?')[0]; // 只留文件名，兼容相对/绝对/带版本号
