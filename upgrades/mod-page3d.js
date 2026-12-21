@@ -4,12 +4,19 @@
   if (window.__kup_page3d) return; window.__kup_page3d = 1;
   var css = `
   /* 视图容器 3D 舞台 */
-  /* 视图容器自带景深舞台；perspective 只加在视图容器上，不污染 body */
-  #loginView,#mainView,#adminView{ transform-style:preserve-3d; backface-visibility:hidden;
+  /* 视图容器自带景深舞台；perspective 只加在视图容器上，不污染 body。
+     关键：#mainView 内含有 position:fixed 的 .sidebar / .side-toggle。
+     若 perspective 或动画残留 transform 落在 #mainView 上，会为 fixed 子元素
+     建立包含块，使侧边栏随页面滚动、高度被撑成整页。故主视图的 perspective
+     与转场动画只落在内容区 .page 上，侧边栏保持相对视口固定。 */
+  #loginView,#adminView{ transform-style:preserve-3d; backface-visibility:hidden;
+    perspective:1400px; perspective-origin:50% 42%; }
+  #mainView{ transform-style:flat }
+  #mainView>.page{ transform-style:preserve-3d; backface-visibility:hidden;
     perspective:1400px; perspective-origin:50% 42%; }
   body[data-view-in] #loginView,
-  body[data-view-in] #mainView,
   body[data-view-in] #adminView{ animation:kupViewIn .62s cubic-bezier(.16,.84,.3,1) both; }
+  body[data-view-in] #mainView>.page{ animation:kupViewIn .62s cubic-bezier(.16,.84,.3,1) both; }
   @keyframes kupViewIn{
     0%{opacity:0; transform:translateZ(-260px) rotateX(13deg) scale(.94); filter:blur(3px)}
     60%{opacity:1; filter:blur(0)}

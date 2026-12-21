@@ -7,7 +7,7 @@
   'use strict';
   window.KUpReg = [
     /* ---------- 3D 动效区块 ---------- */
-    { id: 'page3d',   name: '视图 3D 转场',   desc: '登录页/主页/管理后台切换时的 Z 轴景深翻转', file: 'upgrades/mod-page3d.js',   v: 3, on: true,  kind: 'fx' },
+    { id: 'page3d',   name: '视图 3D 转场',   desc: '登录页/主页/管理后台切换时的 Z 轴景深翻转', file: 'upgrades/mod-page3d.js',   v: 4, on: true,  kind: 'fx' },
     { id: 'tile3d',   name: '入口卡 3D 翻牌', desc: '主页模块卡与阵营入口的立体翻入与悬浮',       file: 'upgrades/mod-tile3d.js',   v: 2, on: true,  kind: 'fx' },
     { id: 'card3d',   name: '卡牌 3D 倾斜',    desc: '图鉴/构筑卡片跟随鼠标的立体倾斜与光泽',      file: 'upgrades/mod-card3d.js',   v: 4, on: true,  kind: 'fx' },
     { id: 'scroll3d', name: '滚动 3D 入场',   desc: '内容随滚动从景深处翻入，带轻微视差',          file: 'upgrades/mod-scroll3d.js', v: 3, on: true,  kind: 'fx' },
@@ -21,6 +21,6 @@
     { id: 'admincards', name: '管理员·卡牌编辑', desc: '按 ID 检索并编辑卡牌字段，改动本地覆盖，支持导出/还原', file: 'upgrades/mod-admincards.js', v: 1, on: true, kind: 'fn' },
     { id: 'adminfx',    name: '管理员·升级管理', desc: '在管理后台集中开关所有升级区块',                       file: 'upgrades/mod-adminfx.js',    v: 1, on: true, kind: 'fn' },
     { id: 'polish',     name: '文案与细节打磨',   desc: '统一术语、补齐空状态与未完成提示',                     file: 'upgrades/mod-polish.js',     v: 2, on: true,  kind: 'fn' },
-    { id: 'hoverpeek',  name: '卡牌悬浮预览',     desc: '缩略图悬浮时在旁边浮出完整大卡图与详细数值，不弹窗不挡点击', file: 'upgrades/mod-hoverpeek.js', v: 1, on: true, kind: 'fn' }
+    { id: 'hoverpeek',  name: '卡牌悬浮预览',     desc: '缩略图悬浮时在旁边浮出完整大卡图与详细数值，不弹窗不挡点击', file: 'upgrades/mod-hoverpeek.js', v: 3, on: true, kind: 'fn' }
   ];
 })();
