@@ -20,7 +20,6 @@
     transform:translateX(-120%); transition:transform .6s ease;
   }
   .mod-card:hover::after,.nation:hover::after{ transform:translateX(120%); }
-  @media (prefers-reduced-motion:reduce){ .mod-card:hover,.nation:hover,.home-cta:hover{transform:none} }
   `;
   var st = document.createElement('style'); st.dataset.up = 'tile3d'; st.textContent = css; document.head.appendChild(st);
 

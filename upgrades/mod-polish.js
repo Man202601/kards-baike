@@ -25,7 +25,6 @@
   .hint,.msg,.toast{transition:opacity .25s,transform .25s}
   /* 卡片内的说明文字易读 */
   .mod-card p,.post p,.doc-panel p{line-height:1.85}
-  @media (prefers-reduced-motion:reduce){.pool-loading,.load-error{animation:none}}
   `;
   var st = document.createElement('style'); st.dataset.up = 'polish'; st.textContent = css; document.head.appendChild(st);
 

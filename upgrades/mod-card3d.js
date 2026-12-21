@@ -6,21 +6,21 @@
   #grid .card,#deckPool .pcard,.deck-card,.card-in-deck{
     transform-style:preserve-3d; transform-origin:50% 50%;
     transition:transform .34s cubic-bezier(.2,.75,.3,1),box-shadow .34s ease;
-    will-change:transform; position:relative;
+    will-change:transform; position:relative; overflow:hidden;   /* 高光严格限制在卡牌内 */
   }
+  /* 光泽：默认完全隐藏（opacity:0 + 移出卡外），仅 hover 时从卡内扫过，绝不溢出边界 */
   #grid .card::after,#deckPool .pcard::after{
     content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
-    background:linear-gradient(125deg,transparent 35%,rgba(255,238,196,.20) 50%,transparent 65%);
-    transform:translateX(-130%) rotate(8deg);transition:transform .55s ease;
+    background:linear-gradient(125deg,transparent 35%,rgba(255,238,196,.18) 50%,transparent 65%);
+    transform:translateX(-130%) rotate(8deg);opacity:0;transition:transform .55s ease,opacity .2s;
   }
-  #grid .card:hover::after,#deckPool .pcard:hover::after{transform:translateX(130%) rotate(8deg)}
+  #grid .card:hover::after,#deckPool .pcard:hover::after{transform:translateX(130%) rotate(8deg);opacity:1}
   .kup-card-shine{
-    position:absolute;left:50%;top:50%;width:180%;height:180%;pointer-events:none;
-    background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,240,200,.22),transparent 42%);
-    transform:translate(-50%,-50%);opacity:0;transition:opacity .3s;mix-blend-mode:screen;
+    position:absolute;inset:0;width:auto;height:auto;box-sizing:border-box;pointer-events:none;border-radius:inherit;
+    background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,240,200,.18),transparent 40%);
+    opacity:0;transition:opacity .3s;mix-blend-mode:screen;clip-path:inset(0);overflow:hidden;
   }
   #grid .card:hover .kup-card-shine,#deckPool .pcard:hover .kup-card-shine{opacity:1}
-  @media (prefers-reduced-motion:reduce){#grid .card:hover,#deckPool .pcard:hover{transform:none}}
   `;
   var st = document.createElement('style'); st.dataset.up = 'card3d'; st.textContent = css; document.head.appendChild(st);
 

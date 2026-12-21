@@ -4,8 +4,9 @@
   if (window.__kup_page3d) return; window.__kup_page3d = 1;
   var css = `
   /* 视图容器 3D 舞台 */
-  body{ perspective:1400px; perspective-origin:50% 42%; }
-  #loginView,#mainView,#adminView{ transform-style:preserve-3d; backface-visibility:hidden; }
+  /* 视图容器自带景深舞台；perspective 只加在视图容器上，不污染 body */
+  #loginView,#mainView,#adminView{ transform-style:preserve-3d; backface-visibility:hidden;
+    perspective:1400px; perspective-origin:50% 42%; }
   body[data-view-in] #loginView,
   body[data-view-in] #mainView,
   body[data-view-in] #adminView{ animation:kupViewIn .62s cubic-bezier(.16,.84,.3,1) both; }
@@ -22,7 +23,6 @@
   body[data-view-in] .home-hero>*:nth-child(2){animation-delay:.06s}
   body[data-view-in] .home-hero>*:nth-child(3){animation-delay:.12s}
   @keyframes kupRise{0%{opacity:0;transform:translateY(34px) rotateX(11deg)}100%{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){ body[data-view-in] *{animation:none!important} }
   `;
   var st = document.createElement('style'); st.dataset.up = 'page3d'; st.textContent = css; document.head.appendChild(st);
 

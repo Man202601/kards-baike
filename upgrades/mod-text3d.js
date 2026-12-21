@@ -7,7 +7,6 @@
     transform-style:preserve-3d;will-change:transform;
     transition:transform .3s cubic-bezier(.2,.7,.3,1);text-shadow:0 2px 0 rgba(0,0,0,.3);
   }
-  @media (prefers-reduced-motion:reduce){.login-brand,.brand,h1{transform:none!important}}
   `;
   var st = document.createElement('style'); st.dataset.up = 'text3d'; st.textContent = css; document.head.appendChild(st);
 

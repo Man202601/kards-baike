@@ -16,7 +16,6 @@
   /* 侧栏收起/展开 3D */
   body.side-collapsed .sidebar{transform:rotateY(-12deg);opacity:.92}
   .sidebar{transition:transform .42s cubic-bezier(.2,.8,.3,1),opacity .42s}
-  @media (prefers-reduced-motion:reduce){.sidebar,.topbar{animation:none}.gtab:hover{transform:none}}
   `;
   var st = document.createElement('style'); st.dataset.up = 'nav3d'; st.textContent = css; document.head.appendChild(st);
 })();

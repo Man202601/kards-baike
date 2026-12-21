@@ -8,7 +8,6 @@
     background:radial-gradient(circle,rgba(180,147,85,.13),rgba(180,147,85,.04) 38%,transparent 70%);
     transition:opacity .4s;opacity:0}
   .kup-glow.show{opacity:1}
-  @media (prefers-reduced-motion:reduce){.kup-glow{display:none}}
   `;
   var st = document.createElement('style'); st.dataset.up = 'cursor3d'; st.textContent = css; document.head.appendChild(st);
   var g = document.createElement('div'); g.className = 'kup-glow'; document.body.appendChild(g);

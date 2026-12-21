@@ -57,14 +57,7 @@
   .kup-rip i.kup-rp{position:absolute;border-radius:50%;width:120px;height:120px;margin:-60px 0 0 -60px;
     background:radial-gradient(circle,rgba(232,194,90,.55),transparent 68%);pointer-events:none;animation:kupRipple .62s ease-out forwards}
 
-  /* ---- 6. 弹窗 3D 翻转进出 ---- */
-  @keyframes kupModalIn{
-    0%{opacity:0;transform:perspective(1100px) rotateX(-24deg) translateY(46px) scale(.88)}
-    100%{opacity:1;transform:perspective(1100px) rotateX(0) translateY(0) scale(1)}
-  }
-  @keyframes kupMaskIn{0%{opacity:0;backdrop-filter:blur(0)}100%{opacity:1;backdrop-filter:blur(4px)}}
-  .modal:not([hidden]) .dialog{animation:kupModalIn .55s cubic-bezier(.16,.84,.3,1) both;transform-style:preserve-3d}
-  .modal:not([hidden]) .mask{animation:kupMaskIn .4s ease both}
+  /* ---- 6. 弹窗动画由 modal3d 区块独占，避免冲突 ---- */
 
   /* ---- 7. 顶部滚动进度条 ---- */
   .kup-progress{position:fixed;left:0;top:0;height:3px;width:0;z-index:9998;pointer-events:none;
@@ -95,16 +88,14 @@
   @keyframes kupFootIn{0%{opacity:0;transform:translateY(30px) rotateX(12deg)}100%{opacity:1;transform:none}}
   .side-foot{animation:kupFootIn .7s .5s cubic-bezier(.2,.8,.3,1) both}
 
+  /* ---- 11.5 游戏舞台保护：升级层绝不能把游戏内容变透明 ---- */
+  #gameStage.kup-reveal,#gameStage .kup-reveal{opacity:1!important;transform:none!important}
   /* ---- 12. 3D 光照层（跟随鼠标，极轻） ---- */
   .kup-ambient{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
     background:radial-gradient(620px circle at var(--kx,50%) var(--ky,30%),rgba(201,165,74,.10),transparent 62%);
     transform:translateZ(-1px);mix-blend-mode:screen}
   @media (max-width:760px){.kup-ambient{display:none}}
-  @media (prefers-reduced-motion:reduce){
-    .sidebar,.side-nav a,.side-foot,.kup-title,.kup-fan>*,
-    body.kup-boot .page>main,body.kup-boot #mainView{animation:none!important}
-    .kup-glint:after{display:none}
-  }
+  /* 环境光位于页面底层，不影响主内容交互 */
   `;
   var st = document.createElement('style'); st.dataset.up = 'extra3d'; st.textContent = css; document.head.appendChild(st);
 
@@ -124,7 +115,8 @@
 
   /* 给按钮加涟漪（不改动按钮 HTML 结构，只加 i 元素） */
   function wireRipples() {
-    var btns = document.querySelectorAll('button,a.primary,a.ghost,.chip,.gtab,.side-nav a');
+    /* 只注册站点 UI 按钮（舰队场景按钮不在此列），不泛化到所有 button */
+    var btns = document.querySelectorAll('a.primary,a.ghost,.chip,.gtab,.side-nav a,.fc-buy,.primary,.ghost');
     btns.forEach(function (b) {
       if (b.dataset.kupRip) return;
       b.dataset.kupRip = '1'; b.classList.add('kup-rip');
